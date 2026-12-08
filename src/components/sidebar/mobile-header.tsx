@@ -41,6 +41,7 @@ export const MobileHeader = () => {
     if (pathname.includes("/test/")) return "Planning Tree";
     if (pathname.includes("/tree/")) return "Workspace Tree";
     if (pathname.includes("/projects/")) return "Projects";
+    if (pathname.includes("/secrets/")) return "Project Keys";
     if (pathname.includes("/todo/")) return "To-Do";
     if (pathname.includes("/data-room/")) return "Documents";
     if (pathname.includes("/attendance/")) return "Attendance";

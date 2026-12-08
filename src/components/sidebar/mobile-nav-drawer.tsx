@@ -12,6 +12,7 @@ import {
   Network,
   Shield,
   UserCircle,
+  KeyRound,
 } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -61,6 +62,13 @@ export const MobileNavDrawer = ({ sidebarContent }: MobileNavDrawerProps) => {
       path: `/projects/${workspaceId}`,
       matchPrefix: `/projects/${workspaceId}`,
       flag: "projects",
+    },
+    {
+      icon: KeyRound,
+      label: "Keys",
+      path: `/secrets/${workspaceId}`,
+      matchPrefix: `/secrets/${workspaceId}`,
+      flag: "project_keys",
     },
     {
       icon: MessagesSquare,
