@@ -43,6 +43,7 @@ import { InviteModal } from "@/features/members/components/invite-modal";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 const AttendanceMembersPage = () => {
   const workspaceId = useWorkspaceId();
@@ -155,12 +156,15 @@ const AttendanceMembersPage = () => {
             Members - {workspace.name}
           </h1>
         </div>
-        {canManageMembers && (
-          <Button size="sm" onClick={() => setInviteOpen(true)}>
-            <UserPlus className="mr-2 size-4" />
-            Invite Members
-          </Button>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <MobileHeaderActions />
+          {canManageMembers && (
+            <Button size="sm" onClick={() => setInviteOpen(true)}>
+              <UserPlus className="mr-2 size-4" />
+              Invite Members
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 p-3 md:p-6 overflow-auto">

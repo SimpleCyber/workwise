@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { ChatWorkspaceSkeleton } from "@/components/skeletons/page-skeletons";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
@@ -81,12 +82,34 @@ const WorkspaceIdPage = () => {
   }
 
   if (isMobile) {
+    const badgeBg = workspace?.color || "#616061";
+    const isLightBg = (() => {
+      const hex = badgeBg.replace("#", "");
+      if (hex.length !== 6 && hex.length !== 3) return false;
+      const full =
+        hex.length === 3
+          ? hex
+              .split("")
+              .map((c) => c + c)
+              .join("")
+          : hex;
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.65;
+    })();
+
     return (
       <div className="flex flex-col h-full bg-background pb-20">
         <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md px-3 py-3 flex items-center justify-between border-b">
           <div className="flex items-center gap-x-2 min-w-0">
             <MobileSidebarTrigger />
-            <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20 shrink-0">
+            <div
+              className={`size-8 rounded-lg flex items-center justify-center font-bold border border-border/40 shrink-0 ${
+                isLightBg ? "text-neutral-900" : "text-white"
+              }`}
+              style={{ backgroundColor: badgeBg }}
+            >
               {workspace?.name?.charAt(0).toUpperCase()}
             </div>
             <h1 className="text-lg font-bold truncate max-w-[180px]">
@@ -94,10 +117,11 @@ const WorkspaceIdPage = () => {
             </h1>
           </div>
           <div className="flex items-center gap-x-1">
+            <MobileHeaderActions />
             <Button
               variant="ghost"
               size="icon"
-              className="size-9"
+              className="size-8"
               onClick={() => {
                 window.dispatchEvent(
                   new KeyboardEvent("keydown", { key: "k", metaKey: true }),
@@ -105,16 +129,7 @@ const WorkspaceIdPage = () => {
               }}
               aria-label="Search workspace"
             >
-              <Search className="size-5 text-muted-foreground" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-9"
-              onClick={() => router.push(`/workspace/${workspaceId}/profile`)}
-              aria-label="Workspace & Profile Settings"
-            >
-              <Settings className="size-5 text-muted-foreground" />
+              <Search className="size-4 text-muted-foreground" />
             </Button>
           </div>
         </header>

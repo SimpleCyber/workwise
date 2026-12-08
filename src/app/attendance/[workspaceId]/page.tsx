@@ -6,6 +6,7 @@ import { AttendanceDashboardSkeleton } from "@/components/skeletons/page-skeleto
 import { CleanAdminDashboard } from "@/features/attendance/components/admin-dashboard";
 import { CheckInOut } from "@/features/attendance/components/check-in-out";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
@@ -38,11 +39,14 @@ const AttendanceWorkspacePage = () => {
   if (member.role === "admin") {
     return (
       <div className="flex h-full flex-col">
-        <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
-          <MobileSidebarTrigger />
-          <h1 className="text-base md:text-lg font-semibold truncate">
-            Admin Dashboard - {workspace.name}
-          </h1>
+        <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+          <div className="flex items-center min-w-0">
+            <MobileSidebarTrigger />
+            <h1 className="text-base md:text-lg font-semibold truncate">
+              Admin Dashboard - {workspace.name}
+            </h1>
+          </div>
+          <MobileHeaderActions />
         </div>
         <div className="flex-1 p-4 sm:p-5 overflow-auto">
           <CleanAdminDashboard workspaceId={workspaceId} />
@@ -54,11 +58,14 @@ const AttendanceWorkspacePage = () => {
   // Show check-in/out for regular users
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
-        <MobileSidebarTrigger />
-        <h1 className="text-base md:text-lg font-semibold truncate">
-          Attendance - {workspace.name}
-        </h1>
+      <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+        <div className="flex items-center min-w-0">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
+            Attendance - {workspace.name}
+          </h1>
+        </div>
+        <MobileHeaderActions />
       </div>
       <div className="flex-1 p-4 sm:p-5 overflow-auto">
         <CheckInOut workspaceId={workspaceId} />

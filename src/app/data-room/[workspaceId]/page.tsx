@@ -102,6 +102,7 @@ import { PdfToolsPanel } from "./pdf-tools-panel";
 import { CsvViewer } from "@/features/data-room/components/csv-viewer";
 import { JsonViewer } from "@/features/data-room/components/json-viewer";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 interface FileUploadData {
   file: File;
@@ -945,6 +946,7 @@ const DataRoomWorkspacePage = () => {
 
             {/* Mobile Actions (Hidden on Desktop) */}
             <div className="flex md:hidden items-center gap-1 flex-shrink-0 ml-2">
+              <MobileHeaderActions />
               <Button
                 size="sm"
                 variant="ghost"

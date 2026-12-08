@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { BoardGridSkeleton } from "@/components/skeletons/page-skeletons";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
@@ -255,14 +256,18 @@ const TodoWorkspacePage = () => {
         <h1 className="text-lg font-semibold flex-1 truncate">
           {isMobile ? "Todo Boards" : `Todo Boards - ${workspace.name}`}
         </h1>
-        <Button
-          size={isMobile ? "icon" : "sm"}
-          onClick={() => setOpen(true)}
-          title="New Board"
-        >
-          <Plus className={isMobile ? "size-4" : "size-4 mr-2"} />
-          {!isMobile && "New Board"}
-        </Button>
+        <div className="flex items-center gap-1 shrink-0">
+          <MobileHeaderActions />
+          <Button
+            size={isMobile ? "icon" : "sm"}
+            className={isMobile ? "h-8 w-8" : ""}
+            onClick={() => setOpen(true)}
+            title="New Board"
+          >
+            <Plus className={isMobile ? "size-4" : "size-4 mr-2"} />
+            {!isMobile && "New Board"}
+          </Button>
+        </div>
 
         <ResponsiveModal
           open={open}

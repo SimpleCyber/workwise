@@ -135,6 +135,25 @@ export const TodoTask = ({ card }: TodoTaskProps) => {
     });
   };
 
+  const getPlainDescription = (desc?: string) => {
+    if (!desc) return "";
+    try {
+      const parsed = JSON.parse(desc);
+      const ops = Array.isArray(parsed) ? parsed : parsed?.ops;
+      if (Array.isArray(ops)) {
+        return ops
+          .map((op: any) => (typeof op.insert === "string" ? op.insert : ""))
+          .join("")
+          .trim();
+      }
+    } catch {
+      // Plain text
+    }
+    return desc;
+  };
+
+  const plainDescription = getPlainDescription(card.description);
+
   const showCheckCircle = card.isCompleted || isHovered;
 
   if (isMobile) {
@@ -164,9 +183,9 @@ export const TodoTask = ({ card }: TodoTaskProps) => {
               {linkifyText(card.title)}
             </h4>
 
-            {card.description && (
+            {plainDescription && (
               <p className="text-xs text-muted-foreground leading-relaxed line-clamp-1 mt-0.5">
-                {linkifyText(card.description)}
+                {linkifyText(plainDescription)}
               </p>
             )}
 
@@ -219,7 +238,7 @@ export const TodoTask = ({ card }: TodoTaskProps) => {
         </div>
 
         {/* Description */}
-        {card.description && (
+        {plainDescription && (
           <div
             className={`
         transition-all 
@@ -229,7 +248,7 @@ export const TodoTask = ({ card }: TodoTaskProps) => {
       `}
           >
             <p className="text-xs text-muted-foreground leading-4 line-clamp-3 mb-3">
-              {linkifyText(card.description)}
+              {linkifyText(plainDescription)}
             </p>
           </div>
         )}

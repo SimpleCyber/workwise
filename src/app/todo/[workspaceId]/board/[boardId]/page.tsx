@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { TriangleAlert, ChevronLeft } from "lucide-react";
 import { KanbanBoardSkeleton } from "@/components/skeletons/page-skeletons";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 import { useMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
@@ -76,7 +77,8 @@ const BoardPage = ({ params }: BoardPageProps) => {
             {board.description}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-x-1.5 sm:gap-x-2 shrink-0 overflow-x-auto max-w-[140px] sm:max-w-none">
+        <div className="ml-auto flex items-center gap-x-1.5 sm:gap-x-2 shrink-0 overflow-x-auto max-w-[180px] sm:max-w-none">
+          <MobileHeaderActions />
           {members
             ?.filter((member) => {
               if (!board) return false;

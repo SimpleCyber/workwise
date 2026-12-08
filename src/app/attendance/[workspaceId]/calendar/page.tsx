@@ -5,6 +5,7 @@ import { AttendanceDashboardSkeleton } from "@/components/skeletons/page-skeleto
 
 import { CleanUserCalendar } from "@/features/attendance/components/attendance-calendar";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 
@@ -31,11 +32,14 @@ const CalendarPage = () => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
-        <MobileSidebarTrigger />
-        <h1 className="text-base md:text-lg font-semibold truncate">
-          My Calendar - {workspace.name}
-        </h1>
+      <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+        <div className="flex items-center min-w-0">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
+            My Calendar - {workspace.name}
+          </h1>
+        </div>
+        <MobileHeaderActions />
       </div>
       <div className="flex-1 p-3 md:p-6 overflow-auto">
         <CleanUserCalendar workspaceId={workspaceId} />

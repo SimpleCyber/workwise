@@ -120,8 +120,43 @@
 }
 
 .ql-toolbar .ql-formats:not(:last-child) {
-  border-right: 1px solid #dcdcdc !important;
+  border-right: 1px solid hsl(var(--border)) !important;
   padding-right: 12px !important;
+}
+
+.ql-snow.ql-toolbar button .ql-stroke,
+.ql-snow .ql-toolbar button .ql-stroke {
+  stroke: hsl(var(--foreground) / 0.75) !important;
+}
+
+.ql-snow.ql-toolbar button .ql-fill,
+.ql-snow .ql-toolbar button .ql-fill {
+  fill: hsl(var(--foreground) / 0.75) !important;
+}
+
+.ql-snow.ql-toolbar .ql-picker,
+.ql-snow.ql-toolbar .ql-picker-label {
+  color: hsl(var(--foreground) / 0.75) !important;
+}
+
+.ql-snow.ql-toolbar button:hover .ql-stroke,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.ql-snow .ql-toolbar button:hover .ql-stroke,
+.ql-snow .ql-toolbar button.ql-active .ql-stroke {
+  stroke: hsl(var(--foreground)) !important;
+}
+
+.ql-snow.ql-toolbar button:hover .ql-fill,
+.ql-snow.ql-toolbar button.ql-active .ql-fill,
+.ql-snow .ql-toolbar button:hover .ql-fill,
+.ql-snow .ql-toolbar button.ql-active .ql-fill {
+  fill: hsl(var(--foreground)) !important;
+}
+
+.ql-snow.ql-toolbar button.ql-active,
+.ql-snow .ql-toolbar button.ql-active {
+  background: hsl(var(--background) / 0.8) !important;
+  border-radius: 4px;
 }
 
 .ql-container {
@@ -190,6 +225,35 @@
 
 .animate-line-fade {
   animation: line-fade 1s ease-out;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--muted) / 0.55);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--foreground) / 0.06) 50%,
+    transparent 100%
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 
 /* Hide scrollbar but keep scrolling */

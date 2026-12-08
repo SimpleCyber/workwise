@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useMobile } from "@/hooks/use-mobile";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 interface HeaderProps {
   memberName?: string;
@@ -43,7 +44,7 @@ export const Header = ({
         size="sm"
         onClick={onClick}
       >
-        <Avatar className="mr-2 size-6">
+        <Avatar className="mr-2 size-6 hidden md:flex">
           <AvatarImage src={memberImage} />
           <AvatarFallback>{avatarFallback}</AvatarFallback>
         </Avatar>
@@ -51,6 +52,9 @@ export const Header = ({
         <span className="truncate">{memberName}</span>
         <FaChevronDown className="ml-2 size-2.5" />
       </Button>
+      <div className="ml-auto">
+        <MobileHeaderActions />
+      </div>
     </div>
   );
 };

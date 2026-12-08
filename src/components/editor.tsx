@@ -2,6 +2,7 @@ import { Paperclip, Smile, XIcon } from "lucide-react";
 import Image from "next/image";
 import Quill, { type QuillOptions } from "quill";
 import type { Delta, Op } from "quill/core";
+import { toast } from "sonner";
 import "quill/dist/quill.snow.css";
 import {
   type MutableRefObject,
@@ -202,7 +203,7 @@ const Editor = ({
           },
         },
         toolbar: [
-          ["bold", "italic", "strike"],
+          ["bold", "italic", "strike", "link"],
           [{ list: "ordered" }, { list: "bullet" }],
         ],
         keyboard: {
@@ -301,15 +302,21 @@ const Editor = ({
     }
 
     quillRef.current = quill;
-    quillRef.current.focus();
+    if (window.innerWidth >= 768) {
+      quillRef.current.focus();
+    }
 
     const handleImageFile = async (file: File) => {
+      const uploadToast = toast.loading("Uploading image...");
       try {
         const postUrl = await generateUploadUrlRef.current(
           {},
           { throwError: true },
         );
-        if (!postUrl) return;
+        if (!postUrl) {
+          toast.dismiss(uploadToast);
+          return;
+        }
 
         const result = await fetch(postUrl, {
           method: "POST",
@@ -324,12 +331,14 @@ const Editor = ({
           { storageId },
           { throwError: true },
         );
+        toast.dismiss(uploadToast);
         if (!imageUrl) return;
 
         const range = quill.getSelection(true);
-        const index = range ? range.index : quill.getLength();
+        const index = range ? range.index : Math.max(0, quill.getLength() - 1);
 
         quill.insertEmbed(index, "image", imageUrl, "user");
+        quill.setSelection(index + 1, 0, "user");
 
         setTimeout(() => {
           const img = container.querySelector(
@@ -338,35 +347,256 @@ const Editor = ({
           if (img) {
             img.width = 300;
           }
-
-          if (quillRef.current) {
-            const currentSelection = quillRef.current.getSelection();
-            if (
-              currentSelection &&
-              currentSelection.index === index + 1 &&
-              currentSelection.length === 0
-            ) {
-              quillRef.current.setSelection(index, 1);
-            }
-          }
         }, 50);
       } catch (error) {
+        toast.dismiss(uploadToast);
+        toast.error("Failed to upload pasted image");
         console.error("Failed to handle image", error);
       }
     };
 
-    const handlePaste = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
+    // Never allow base64 data:image/... strings into Quill; upload to storage instead
+    const QuillDelta = Quill.import("delta") as any;
+    quill.clipboard.addMatcher("IMG", (node: any, delta: any) => {
+      const src = node?.getAttribute?.("src") || "";
+      if (src.startsWith("data:image/")) {
+        fetch(src)
+          .then((res) => res.blob())
+          .then((blob) => {
+            const ext = blob.type.split("/")[1] || "png";
+            const file = new File([blob], `pasted-image.${ext}`, {
+              type: blob.type || "image/png",
+            });
+            handleImageFile(file);
+          })
+          .catch((err) => {
+            console.error("Failed to convert pasted base64 image", err);
+          });
+        return new QuillDelta();
+      }
+      return delta;
+    });
 
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.startsWith("image/")) {
-          e.preventDefault();
-          e.stopPropagation();
-          const file = items[i].getAsFile();
-          if (file) handleImageFile(file);
+    const URL_REGEX = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+
+    const normalizeUrl = (raw: string) =>
+      raw.startsWith("http://") || raw.startsWith("https://")
+        ? raw
+        : `https://${raw}`;
+
+    const insertTextWithLinks = (rawText: string) => {
+      const range = quill.getSelection(true);
+      let cursor = range ? range.index : Math.max(0, quill.getLength() - 1);
+      if (range && range.length > 0) {
+        quill.deleteText(range.index, range.length, "user");
+      }
+
+      let lastIndex = 0;
+      URL_REGEX.lastIndex = 0;
+      let match: RegExpExecArray | null;
+
+      while ((match = URL_REGEX.exec(rawText)) !== null) {
+        const start = match.index;
+        const url = match[0];
+
+        if (start > lastIndex) {
+          const plain = rawText.slice(lastIndex, start);
+          quill.insertText(cursor, plain, {}, "user");
+          cursor += plain.length;
+        }
+
+        quill.insertText(cursor, url, { link: normalizeUrl(url) }, "user");
+        cursor += url.length;
+        lastIndex = start + url.length;
+      }
+
+      if (lastIndex < rawText.length) {
+        const remaining = rawText.slice(lastIndex);
+        quill.insertText(cursor, remaining, {}, "user");
+        cursor += remaining.length;
+      }
+
+      quill.setSelection(cursor, 0, "user");
+    };
+
+    const looksLikeMarkdown = (text: string) =>
+      /(^#{1,6}\s|\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\[[^\]]+\]\([^)]+\)|^\s*[-*+]\s+|^\s*\d+\.\s+|^\s*>\s+|^```)/m.test(
+        text,
+      );
+
+    const insertInlineMarkdown = (line: string, startCursor: number): number => {
+      let cursor = startCursor;
+      const tokenRegex =
+        /(\[([^\]]+)\]\((https?:\/\/[^\s)]+|www\.[^\s)]+)\)|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|`([^`]+)`|\*([^*\n]+)\*|((?:https?:\/\/|www\.)[^\s<>"']+))/gi;
+
+      let lastIdx = 0;
+      let match: RegExpExecArray | null;
+      tokenRegex.lastIndex = 0;
+
+      while ((match = tokenRegex.exec(line)) !== null) {
+        if (match.index > lastIdx) {
+          const plain = line.slice(lastIdx, match.index);
+          quill.insertText(cursor, plain, {}, "user");
+          cursor += plain.length;
+        }
+
+        if (match[2] && match[3]) {
+          // [label](url)
+          quill.insertText(
+            cursor,
+            match[2],
+            { link: normalizeUrl(match[3]) },
+            "user",
+          );
+          cursor += match[2].length;
+        } else if (match[4] || match[5]) {
+          // **bold** or __bold__
+          const content = match[4] || match[5];
+          quill.insertText(cursor, content, { bold: true }, "user");
+          cursor += content.length;
+        } else if (match[6]) {
+          // ~~strike~~
+          quill.insertText(cursor, match[6], { strike: true }, "user");
+          cursor += match[6].length;
+        } else if (match[7]) {
+          // `code`
+          quill.insertText(cursor, match[7], { code: true }, "user");
+          cursor += match[7].length;
+        } else if (match[8]) {
+          // *italic*
+          quill.insertText(cursor, match[8], { italic: true }, "user");
+          cursor += match[8].length;
+        } else if (match[9]) {
+          // bare URL
+          quill.insertText(
+            cursor,
+            match[9],
+            { link: normalizeUrl(match[9]) },
+            "user",
+          );
+          cursor += match[9].length;
+        }
+
+        lastIdx = match.index + match[0].length;
+      }
+
+      if (lastIdx < line.length) {
+        const rest = line.slice(lastIdx);
+        quill.insertText(cursor, rest, {}, "user");
+        cursor += rest.length;
+      }
+
+      return cursor;
+    };
+
+    const insertMarkdownIntoQuill = (rawText: string) => {
+      const range = quill.getSelection(true);
+      let cursor = range ? range.index : Math.max(0, quill.getLength() - 1);
+      if (range && range.length > 0) {
+        quill.deleteText(range.index, range.length, "user");
+      }
+
+      const lines = rawText.replace(/\r\n/g, "\n").split("\n");
+      let inCodeBlock = false;
+
+      lines.forEach((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        if (trimmed.startsWith("```")) {
+          inCodeBlock = !inCodeBlock;
           return;
         }
+
+        if (inCodeBlock) {
+          quill.insertText(cursor, rawLine, {}, "user");
+          cursor += rawLine.length;
+          if (idx < lines.length - 1) {
+            quill.insertText(cursor, "\n", { "code-block": true }, "user");
+            cursor += 1;
+          }
+          return;
+        }
+
+        const headingMatch = /^(#{1,6})\s+(.*)$/.exec(rawLine);
+        const bulletMatch = /^\s*[-*+]\s+(.*)$/.exec(rawLine);
+        const orderedMatch = /^\s*\d+\.\s+(.*)$/.exec(rawLine);
+        const quoteMatch = /^\s*>\s+(.*)$/.exec(rawLine);
+
+        if (headingMatch) {
+          const level = Math.min(headingMatch[1].length, 3);
+          const content = headingMatch[2];
+          cursor = insertInlineMarkdown(content, cursor);
+          quill.insertText(cursor, "\n", { header: level }, "user");
+          cursor += 1;
+        } else if (bulletMatch) {
+          cursor = insertInlineMarkdown(bulletMatch[1], cursor);
+          quill.insertText(cursor, "\n", { list: "bullet" }, "user");
+          cursor += 1;
+        } else if (orderedMatch) {
+          cursor = insertInlineMarkdown(orderedMatch[1], cursor);
+          quill.insertText(cursor, "\n", { list: "ordered" }, "user");
+          cursor += 1;
+        } else if (quoteMatch) {
+          cursor = insertInlineMarkdown(quoteMatch[1], cursor);
+          quill.insertText(cursor, "\n", { blockquote: true }, "user");
+          cursor += 1;
+        } else {
+          cursor = insertInlineMarkdown(rawLine, cursor);
+          if (idx < lines.length - 1) {
+            quill.insertText(cursor, "\n", {}, "user");
+            cursor += 1;
+          }
+        }
+      });
+
+      quill.setSelection(cursor, 0, "user");
+    };
+
+    const handlePaste = (e: ClipboardEvent) => {
+      const clipboard = e.clipboardData;
+      if (!clipboard) return;
+
+      const plainText = clipboard.getData("text/plain");
+      const htmlText = clipboard.getData("text/html");
+
+      // Upload image when there is no plain text (browsers often also include an <img> HTML snippet)
+      if (!plainText.trim()) {
+        const items = clipboard.items;
+        if (items) {
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type.startsWith("image/")) {
+              e.preventDefault();
+              e.stopPropagation();
+              const file = items[i].getAsFile();
+              if (file) handleImageFile(file);
+              return;
+            }
+          }
+        }
+        if (!htmlText) return;
+      }
+
+      const hasSemanticHtml = Boolean(
+        htmlText &&
+          /<(strong|b|em|i|u|s|del|h[1-6]|ul|ol|li|blockquote|pre|code|a)\b/i.test(
+            htmlText,
+          ),
+      );
+
+      // Parse Markdown into formatted Quill blocks/inline styles when pasting Markdown
+      if (plainText && !hasSemanticHtml && looksLikeMarkdown(plainText)) {
+        e.preventDefault();
+        e.stopPropagation();
+        insertMarkdownIntoQuill(plainText);
+        return;
+      }
+
+      // If plain text contains any URL (or there's no rich HTML), parse and insert links cleanly
+      URL_REGEX.lastIndex = 0;
+      const hasUrl = Boolean(plainText && URL_REGEX.test(plainText));
+      if (hasUrl || (plainText && !hasSemanticHtml)) {
+        e.preventDefault();
+        e.stopPropagation();
+        insertTextWithLinks(plainText);
       }
     };
 
@@ -397,6 +627,35 @@ const Editor = ({
       setText(quill.getText());
 
       if (source === "user") {
+        // Auto-link URLs when user types a space or newline right after a URL
+        const insertedOps = delta.ops || [];
+        const lastOp = insertedOps[insertedOps.length - 1];
+        if (
+          lastOp &&
+          typeof lastOp.insert === "string" &&
+          (lastOp.insert === " " || lastOp.insert === "\n")
+        ) {
+          const sel = quill.getSelection();
+          if (sel && sel.index > 1) {
+            const before = quill.getText(0, sel.index - 1);
+            const urlMatch = /((?:https?:\/\/|www\.)[^\s<>"']+)$/.exec(before);
+            if (urlMatch) {
+              const url = urlMatch[1];
+              const startIdx = sel.index - 1 - url.length;
+              const existingFormat = quill.getFormat(startIdx, url.length);
+              if (!existingFormat.link) {
+                quill.formatText(
+                  startIdx,
+                  url.length,
+                  "link",
+                  normalizeUrl(url),
+                  "silent",
+                );
+              }
+            }
+          }
+        }
+
         const range = quill.getSelection();
         if (range) {
           const textBeforeCursor = quill.getText(0, range.index);
@@ -508,10 +767,13 @@ const Editor = ({
         >
           {mentionState.isOpen && (
             <div
-              className="absolute z-[99999] bg-background border border-border rounded-lg shadow-xl w-72 max-h-80 overflow-y-auto flex flex-col py-1"
+              className="absolute z-[99999] bg-background border border-border rounded-lg shadow-xl w-72 max-w-[calc(100vw-2rem)] max-h-80 overflow-y-auto flex flex-col py-1"
               style={{
                 top: (mentionState.bounds.top || 0) - 10,
-                left: mentionState.bounds.left || 0,
+                left: Math.min(
+                  mentionState.bounds.left || 0,
+                  Math.max(0, (containerRef.current?.clientWidth || 300) - 260),
+                ),
                 transform: "translateY(-100%)",
               }}
             >
@@ -589,7 +851,7 @@ const Editor = ({
 
                     imageElementRef.current!.value = "";
                   }}
-                  className="absolute -right-2.5 -top-2.5 z-[4] hidden size-6 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white hover:bg-black group-hover/image:flex"
+                  className="absolute -right-2.5 -top-2.5 z-[4] flex md:hidden size-6 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white hover:bg-black md:group-hover/image:flex"
                 >
                   <XIcon className="size-3.5" />
                 </button>
@@ -598,8 +860,7 @@ const Editor = ({
               <Image
                 src={URL.createObjectURL(image)}
                 alt="Uploaded image"
-                width={800}
-                height={600}
+                fill
                 className="overflow-hidden rounded-xl border object-cover"
               />
             </div>

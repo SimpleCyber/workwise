@@ -11,6 +11,7 @@ import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace
 import { TreeFlow } from "@/features/test/components/tree-flow";
 import { ProjectSidebarKanban } from "@/features/projects/components/project-sidebar-kanban";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 import { useFeatureFlags } from "@/components/feature-flags";
 
@@ -82,11 +83,14 @@ export default function TreeWorkspacePage({
 
   return (
     <div className="flex h-full flex-col relative">
-      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
-        <MobileSidebarTrigger />
-        <h1 className="text-base md:text-lg font-semibold truncate">
-          All Data - {workspace.name}
-        </h1>
+      <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+        <div className="flex items-center min-w-0">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
+            All Data - {workspace.name}
+          </h1>
+        </div>
+        <MobileHeaderActions />
       </div>
       <div
         className="flex-1 overflow-auto p-2 md:p-6 transition-all duration-300 ease-in-out"

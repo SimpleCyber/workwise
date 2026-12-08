@@ -16,8 +16,12 @@ import {
   PanelRight,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import { useAtom } from "jotai";
+
+const Editor = dynamic(() => import("@/components/editor"), { ssr: false });
+const Renderer = dynamic(() => import("@/components/renderer"), { ssr: false });
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,7 +67,30 @@ const CardDetailPanelInner = ({ card, onClose }: CardDetailPanelInnerProps) => {
   const [isCompleted, setIsCompleted] = useState(card.isCompleted || false);
   const [newLabel, setNewLabel] = useState("");
   const [labels, setLabels] = useState(card.labels || []);
+  const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [, setViewMode] = useAtom(todoViewModeAtom);
+
+  const parseDescriptionDefaultValue = (desc: string) => {
+    if (!desc) return [];
+    try {
+      const parsed = JSON.parse(desc);
+      if (Array.isArray(parsed) || (parsed && Array.isArray(parsed.ops))) {
+        return parsed;
+      }
+    } catch {
+      // Legacy plain text description
+    }
+    return [{ insert: `${desc}\n` }];
+  };
+
+  const isQuillJson = (desc: string) => {
+    try {
+      const parsed = JSON.parse(desc);
+      return Array.isArray(parsed) || (parsed && Array.isArray(parsed.ops));
+    } catch {
+      return false;
+    }
+  };
 
   // Reset state when card changes
   useEffect(() => {
@@ -371,17 +398,73 @@ const CardDetailPanelInner = ({ card, onClose }: CardDetailPanelInnerProps) => {
               <Separator className="opacity-20" />
 
               {/* Description Section */}
-              <div className="space-y-4 pt-2">
-                <div className="flex items-center gap-2">
-                  <AlignLeft className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-semibold">Description</span>
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <AlignLeft className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-semibold">Description</span>
+                  </div>
+                  {!isEditingDescription && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() => setIsEditingDescription(true)}
+                    >
+                      {description ? "Edit" : "Add"}
+                    </Button>
+                  )}
                 </div>
-                <Textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Add a description..."
-                  className="min-h-[140px] text-sm resize-none border-muted-foreground/20 focus-visible:ring-1 focus-visible:ring-ring shadow-sm bg-transparent rounded-lg"
-                />
+
+                {isEditingDescription ? (
+                  <Editor
+                    variant="update"
+                    placeholder="Add a description, paste links or images..."
+                    defaultValue={parseDescriptionDefaultValue(description)}
+                    disabled={isPending}
+                    onCancel={() => setIsEditingDescription(false)}
+                    onSubmit={({ body }) => {
+                      setDescription(body);
+                      updateCard(
+                        {
+                          cardId: card._id,
+                          description: body,
+                        },
+                        {
+                          onSuccess: () => {
+                            toast.success("Description saved");
+                            setIsEditingDescription(false);
+                          },
+                          onError: (err) =>
+                            toast.error(
+                              err.message || "Failed to save description",
+                            ),
+                        },
+                      );
+                    }}
+                  />
+                ) : description ? (
+                  <div
+                    onClick={() => setIsEditingDescription(true)}
+                    className="rounded-lg border border-border/60 p-3 cursor-pointer hover:bg-muted/30 transition-colors min-h-[72px]"
+                  >
+                    {isQuillJson(description) ? (
+                      <Renderer value={description} />
+                    ) : (
+                      <p className="text-sm whitespace-pre-wrap">
+                        {description}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingDescription(true)}
+                    className="w-full text-left rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground hover:bg-muted/30 transition-colors"
+                  >
+                    Add a rich description, links, or images...
+                  </button>
+                )}
               </div>
 
               {/* Timestamp */}

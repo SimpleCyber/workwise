@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import type { Id } from "@/../convex/_generated/dataModel";
 import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useCreateMessage } from "@/features/messages/api/use-create-message";
 import { useGetMessage } from "@/features/messages/api/use-get-message";
@@ -154,8 +155,19 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
           </Button>
         </div>
 
-        <div className="flex h-full items-center justify-center">
-          <Loader className="size-5 animate-spin text-muted-foreground" />
+        <div className="flex-1 p-4 space-y-5 overflow-hidden">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-start gap-3">
+              <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-3 w-12" />
+                </div>
+                <Skeleton className="h-4 w-[80%] max-w-[260px]" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -283,7 +295,7 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
         />
       </div>
 
-      <div className="px-4">
+      <div className="px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-4">
         <Editor
           key={editorKey}
           onSubmit={handleSubmit}

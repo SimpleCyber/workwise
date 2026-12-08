@@ -2,23 +2,20 @@
 
 import React, { useEffect } from "react";
 import { useQuery } from "convex/react";
-import { useRouter } from "next/navigation";
 import { api } from "@/../convex/_generated/api";
 import { AttendanceDashboardSkeleton } from "@/components/skeletons/page-skeletons";
+import { NotFoundView } from "@/components/not-found-view";
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const router = useRouter();
   const isAdmin = useQuery(api.admin.isAdmin);
 
   useEffect(() => {
-    if (isAdmin === false) {
-      router.replace("/");
-    }
-  }, [isAdmin, router]);
+    // Keep hook order consistent
+  }, [isAdmin]);
 
   if (isAdmin === undefined) {
     return (
@@ -29,7 +26,12 @@ export default function AdminLayout({
   }
 
   if (isAdmin === false) {
-    return null;
+    return (
+      <NotFoundView
+        title="Page not available"
+        description="This page doesn't exist or you don't have permission to access it."
+      />
+    );
   }
 
   return <>{children}</>;

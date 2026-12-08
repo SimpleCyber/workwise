@@ -67,6 +67,7 @@ import { useFeatureFlags } from "@/components/feature-flags";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { useCreateProjectBoardModal } from "@/features/projects/store/use-create-project-board-modal";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 const ProjectsWorkspacePage = () => {
   const { isEnabled } = useFeatureFlags();
@@ -249,6 +250,7 @@ const ProjectsWorkspacePage = () => {
           </h1>
         </div>
         <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+          <MobileHeaderActions />
           {/* View Mode Toggle */}
           {showTreeView && (
             <div className="flex border rounded-md p-0.5 h-8 bg-muted/20 flex-shrink-0">
@@ -273,11 +275,11 @@ const ProjectsWorkspacePage = () => {
           <Button
             size="sm"
             onClick={() => setOpen(true)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm h-8 px-2.5 md:px-3"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm h-8 w-8 p-0 md:w-auto md:px-3"
+            aria-label="New Project Board"
           >
             <Plus className="size-4 md:mr-2" />
             <span className="hidden md:inline">New Project Board</span>
-            <span className="md:hidden text-xs">New</span>
           </Button>
           <ResponsiveModal
             open={open}

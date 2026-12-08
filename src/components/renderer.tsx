@@ -126,6 +126,76 @@ const Renderer = ({ value }: RendererProps) => {
       setIsEmpty(isEmptyContent);
 
       container.innerHTML = quill.root.innerHTML;
+
+      // Ensure all existing links open safely in a new tab
+      container.querySelectorAll("a").forEach((a) => {
+        a.setAttribute("target", "_blank");
+        a.setAttribute("rel", "noopener noreferrer");
+      });
+
+      // Auto-link any plain-text URLs that were saved without link attributes
+      const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+      const walker = document.createTreeWalker(
+        container,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode: (node) => {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (
+              parent.closest("a") ||
+              parent.closest("code") ||
+              parent.closest("pre") ||
+              parent.classList.contains("mention")
+            ) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return urlRegex.test(node.textContent || "")
+              ? NodeFilter.FILTER_ACCEPT
+              : NodeFilter.FILTER_REJECT;
+          },
+        },
+      );
+
+      const textNodes: Text[] = [];
+      let currentNode: Node | null;
+      while ((currentNode = walker.nextNode())) {
+        textNodes.push(currentNode as Text);
+      }
+
+      textNodes.forEach((textNode) => {
+        const raw = textNode.textContent || "";
+        urlRegex.lastIndex = 0;
+        const fragment = document.createDocumentFragment();
+        let lastIdx = 0;
+        let match: RegExpExecArray | null;
+
+        while ((match = urlRegex.exec(raw)) !== null) {
+          const start = match.index;
+          const url = match[0];
+          if (start > lastIdx) {
+            fragment.appendChild(
+              document.createTextNode(raw.slice(lastIdx, start)),
+            );
+          }
+          const anchor = document.createElement("a");
+          anchor.href =
+            url.startsWith("http://") || url.startsWith("https://")
+              ? url
+              : `https://${url}`;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.textContent = url;
+          fragment.appendChild(anchor);
+          lastIdx = start + url.length;
+        }
+
+        if (lastIdx < raw.length) {
+          fragment.appendChild(document.createTextNode(raw.slice(lastIdx)));
+        }
+
+        textNode.parentNode?.replaceChild(fragment, textNode);
+      });
     } catch (e) {
       console.error("Renderer failed to parse value", e);
     }
@@ -210,7 +280,7 @@ const Renderer = ({ value }: RendererProps) => {
       )}
       <div
         ref={rendererRef}
-        className="ql-editor ql-renderer max-w-full overflow-hidden [&_img]:cursor-zoom-in [&_img]:rounded-md [&_img]:border"
+        className="ql-editor ql-renderer max-w-full overflow-hidden [&_img]:cursor-zoom-in [&_img]:rounded-md [&_img]:border [&_a]:text-blue-500 [&_a]:underline [&_a]:break-all hover:[&_a]:text-blue-600"
       />
     </>
   );

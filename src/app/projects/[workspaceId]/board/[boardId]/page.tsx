@@ -21,6 +21,7 @@ import { useFeatureFlags } from "@/components/feature-flags";
 
 import { useCurrentUser } from "../../../../../features/auth/api/use-current-user";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 import {
   Tooltip,
   TooltipContent,
@@ -231,6 +232,7 @@ export default function ProjectBoardPage({
 
         {/* Right Header Actions */}
         <div className="ml-auto flex items-center gap-2 sm:gap-3 overflow-x-auto max-w-full pb-1 sm:pb-0">
+          <MobileHeaderActions />
           {showProjectKeys && (
             <Link
               href={`/secrets/${workspaceId}?boardId=${boardId}`}

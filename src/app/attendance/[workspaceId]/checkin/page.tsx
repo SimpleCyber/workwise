@@ -5,6 +5,7 @@ import { AttendanceDashboardSkeleton } from "@/components/skeletons/page-skeleto
 
 import { CheckInOut } from "@/features/attendance/components/check-in-out";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 
@@ -31,11 +32,14 @@ const CheckInPage = () => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
-        <MobileSidebarTrigger />
-        <h1 className="text-base md:text-lg font-semibold truncate">
-          Check In/Out - {workspace.name}
-        </h1>
+      <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+        <div className="flex items-center min-w-0">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
+            Check In/Out - {workspace.name}
+          </h1>
+        </div>
+        <MobileHeaderActions />
       </div>
       <div className="flex-1 overflow-hidden">
         <CheckInOut workspaceId={workspaceId} />

@@ -16,6 +16,7 @@ import { useConfirm } from "@/hooks/use-confirm";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useMobile } from "@/hooks/use-mobile";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
+import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
 
 interface HeaderProps {
   channelName: string;
@@ -119,6 +120,10 @@ export const Header = ({ channelName }: HeaderProps) => {
         <span className="truncate"># {channelName}</span>
         <FaChevronDown className="ml-2 size-2.5" />
       </Button>
+
+      <div className="ml-auto">
+        <MobileHeaderActions />
+      </div>
 
       <ResponsiveModal
         open={headerOpen}
