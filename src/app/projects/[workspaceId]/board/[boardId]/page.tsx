@@ -328,7 +328,7 @@ export default function ProjectBoardPage({
             variant={selectedMemberIds.length === 0 ? "secondary" : "ghost"}
             size="sm"
             onClick={handleClearFilter}
-            className="rounded-full px-3 py-1 text-xs"
+            className="rounded-md px-3 py-1 text-xs"
           >
             All Users
             {selectedMemberIds.length > 0 && (

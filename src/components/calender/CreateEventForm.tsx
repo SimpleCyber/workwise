@@ -279,7 +279,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
         </Button>
         <Button
           size="sm"
-          className="rounded-full px-5 bg-primary text-primary-foreground font-semibold"
+          className="rounded-md px-5 bg-primary text-primary-foreground font-semibold"
           onClick={handleSave}
         >
           Save Event

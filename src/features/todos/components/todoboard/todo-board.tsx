@@ -321,7 +321,7 @@ export const TodoBoard = ({ boardId, lists }: TodoBoardProps) => {
                         onClick={() =>
                           setQuickDueDate(isPicked ? undefined : chip.val)
                         }
-                        className={`px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition-colors ${
+                        className={`px-3 py-1 rounded-md text-xs font-medium border whitespace-nowrap transition-colors ${
                           isPicked
                             ? "bg-primary text-primary-foreground border-primary"
                             : "bg-muted/50 text-muted-foreground border-border"

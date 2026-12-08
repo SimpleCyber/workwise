@@ -127,9 +127,9 @@ const WorkspaceLayout = ({
                   }
                 }}
               >
-                <DrawerContent className="h-[92dvh]">
-                  <div className="h-full overflow-y-auto pt-2">
-                    <div className="mx-auto w-12 h-1.5 rounded-full bg-muted mb-4 shrink-0" />
+                <DrawerContent className="h-[92dvh] flex flex-col">
+                  <div className="mx-auto w-12 h-1.5 rounded-full bg-muted mt-2 mb-3 shrink-0" />
+                  <div className="flex-1 min-h-0 overflow-y-auto">
                     {activeRightPanel}
                   </div>
                 </DrawerContent>

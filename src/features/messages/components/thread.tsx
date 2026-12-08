@@ -295,7 +295,7 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
         />
       </div>
 
-      <div className="px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-4">
+      <div className="px-4 pt-2 pb-[max(2.5rem,env(safe-area-inset-bottom))] md:pb-4 shrink-0">
         <Editor
           key={editorKey}
           onSubmit={handleSubmit}

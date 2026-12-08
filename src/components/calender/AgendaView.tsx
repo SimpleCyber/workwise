@@ -57,7 +57,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         <Button
           variant="outline"
           size="sm"
-          className="mt-4 gap-1.5 text-xs rounded-full"
+          className="mt-4 gap-1.5 text-xs rounded-md"
           onClick={onCreateOpen}
         >
           <Plus className="w-3.5 h-3.5" />

@@ -341,7 +341,7 @@ export const ProjectKanbanBoard = ({
                 <button
                   key={list._id}
                   onClick={() => setActiveListId(list._id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground shadow-sm"
                       : "bg-muted text-muted-foreground hover:text-foreground"

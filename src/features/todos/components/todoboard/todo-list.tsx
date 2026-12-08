@@ -111,38 +111,9 @@ export const TodoList = ({ list, dragHandleProps }: TodoListProps) => {
   if (isMobile) {
     const activeCards = sortedCards.filter((c) => !c.isCompleted);
     const completedCards = sortedCards.filter((c) => c.isCompleted);
-    const progressPct =
-      taskCounts.total > 0
-        ? Math.round((taskCounts.completed / taskCounts.total) * 100)
-        : 0;
 
     return (
       <div className="w-full space-y-3">
-        {/* Clean Mobile List Header + Progress */}
-        <div className="rounded-xl border border-border/60 bg-card/60 px-3.5 py-2.5 space-y-2">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">
-                {list.name}
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                {taskCounts.completed} of {taskCounts.total} completed
-              </p>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                {progressPct}%
-              </span>
-            </div>
-          </div>
-          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full bg-primary transition-all duration-300 rounded-full"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-
         {isLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (

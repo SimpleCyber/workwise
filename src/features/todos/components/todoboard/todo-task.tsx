@@ -196,10 +196,6 @@ export const TodoTask = ({ card }: TodoTaskProps) => {
               </div>
             )}
           </div>
-
-          <div className="shrink-0">
-            <TodoTaskDeleteButton cardId={card._id} />
-          </div>
         </div>
       </div>
     );

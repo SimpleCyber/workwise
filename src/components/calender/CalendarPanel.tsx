@@ -5,8 +5,6 @@ import { useAtom } from "jotai";
 import { calendarOpenAtom } from "@/lib/panel-atoms";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { format, startOfWeek, addDays, isSameDay } from "date-fns";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useAction } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -383,16 +381,6 @@ export const DraggableCalendarPanel = ({
                 onConnectGoogle={handleConnectGoogle}
               />
             )}
-
-            {/* Mobile Google Calendar-style + FAB */}
-            <Button
-              size="icon"
-              onClick={() => setPanelView("create")}
-              className="md:hidden fixed bottom-6 right-5 z-30 h-14 w-14 rounded-2xl shadow-lg"
-              aria-label="Create calendar event"
-            >
-              <Plus className="w-6 h-6" />
-            </Button>
           </>
         )}
       </div>

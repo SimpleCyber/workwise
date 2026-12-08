@@ -424,7 +424,10 @@ const Editor = ({
         text,
       );
 
-    const insertInlineMarkdown = (line: string, startCursor: number): number => {
+    const insertInlineMarkdown = (
+      line: string,
+      startCursor: number,
+    ): number => {
       let cursor = startCursor;
       const tokenRegex =
         /(\[([^\]]+)\]\((https?:\/\/[^\s)]+|www\.[^\s)]+)\)|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|`([^`]+)`|\*([^*\n]+)\*|((?:https?:\/\/|www\.)[^\s<>"']+))/gi;
