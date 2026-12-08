@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { TriangleAlert, ChevronLeft } from "lucide-react";
+import { TriangleAlert, ChevronLeft, Users, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { KanbanBoardSkeleton } from "@/components/skeletons/page-skeletons";
 import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 import { MobileHeaderActions } from "@/components/sidebar/mobile-header-actions";
@@ -77,50 +83,72 @@ const BoardPage = ({ params }: BoardPageProps) => {
             {board.description}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-x-1.5 sm:gap-x-2 shrink-0 overflow-x-auto max-w-[180px] sm:max-w-none">
+        <div className="ml-auto flex items-center gap-x-1.5 sm:gap-x-2 shrink-0">
           <MobileHeaderActions />
-          {members
-            ?.filter((member) => {
-              if (!board) return false;
-              // Always show owner
-              if (board.memberId === member._id) return true;
-              // Show allowed members if public and list exists
-              if (
-                board.visibility === "public" &&
-                board.allowedMembers &&
-                board.allowedMembers.includes(member._id)
-              ) {
-                return true;
-              }
-              return false;
-            })
-            .map((member) => (
-              <TooltipProvider key={member._id}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Avatar
-                      className="h-8 w-8 cursor-pointer hover:opacity-75 transition"
+          {(() => {
+            const boardMembers =
+              members?.filter((member) => {
+                if (!board) return false;
+                if (board.memberId === member._id) return true;
+                if (
+                  board.visibility === "public" &&
+                  board.allowedMembers &&
+                  board.allowedMembers.includes(member._id)
+                ) {
+                  return true;
+                }
+                return false;
+              }) || [];
+
+            if (boardMembers.length === 0) return null;
+
+            return (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-md px-2 shrink-0"
+                    title="Board members"
+                  >
+                    <Users className="size-4" />
+                    <ChevronDown className="size-3 opacity-70" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-56 max-h-72 overflow-y-auto"
+                >
+                  {boardMembers.map((member) => (
+                    <DropdownMenuItem
+                      key={member._id}
                       onClick={() =>
                         router.push(
                           `/workspace/${params.workspaceId}/member/${member._id}`,
                         )
                       }
+                      className="cursor-pointer gap-2"
                     >
-                      <AvatarImage src={member.user.image} />
-                      <AvatarFallback>
-                        {member.user.name?.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{member.user.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Click to chat
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            ))}
+                      <Avatar className="h-6 w-6 shrink-0">
+                        <AvatarImage src={member.user.image} />
+                        <AvatarFallback className="text-[10px]">
+                          {member.user.name?.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col min-w-0">
+                        <span className="truncate text-sm font-medium">
+                          {member.user.name}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          Click to chat
+                        </span>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+          })()}
         </div>
       </div>
       <div className="flex-1 overflow-hidden">

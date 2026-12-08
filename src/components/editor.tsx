@@ -148,6 +148,7 @@ const Editor = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const imageElementRef = useRef<HTMLInputElement>(null);
   const quillRef = useRef<Quill | null>(null);
+  const justPastedRef = useRef(false);
 
   const submitRef = useRef(onSubmit);
   const placeholderRef = useRef(placeholder);
@@ -250,6 +251,9 @@ const Editor = ({
             enter: {
               key: "Enter",
               handler: () => {
+                if (justPastedRef.current) {
+                  return false;
+                }
                 if (mentionStateRef.current.isOpen) {
                   const selected =
                     filteredMembersRef.current[
@@ -558,6 +562,11 @@ const Editor = ({
       const clipboard = e.clipboardData;
       if (!clipboard) return;
 
+      justPastedRef.current = true;
+      setTimeout(() => {
+        justPastedRef.current = false;
+      }, 200);
+
       const plainText = clipboard.getData("text/plain");
       const htmlText = clipboard.getData("text/html");
 
@@ -578,15 +587,15 @@ const Editor = ({
         if (!htmlText) return;
       }
 
-      const hasSemanticHtml = Boolean(
+      const hasRichFormattingHtml = Boolean(
         htmlText &&
-          /<(strong|b|em|i|u|s|del|h[1-6]|ul|ol|li|blockquote|pre|code|a)\b/i.test(
+          /<(strong|b|em|i|u|s|del|h[1-6]|ul|ol|li|blockquote|a)\b/i.test(
             htmlText,
           ),
       );
 
       // Parse Markdown into formatted Quill blocks/inline styles when pasting Markdown
-      if (plainText && !hasSemanticHtml && looksLikeMarkdown(plainText)) {
+      if (plainText && !hasRichFormattingHtml && looksLikeMarkdown(plainText)) {
         e.preventDefault();
         e.stopPropagation();
         insertMarkdownIntoQuill(plainText);
@@ -596,7 +605,7 @@ const Editor = ({
       // If plain text contains any URL (or there's no rich HTML), parse and insert links cleanly
       URL_REGEX.lastIndex = 0;
       const hasUrl = Boolean(plainText && URL_REGEX.test(plainText));
-      if (hasUrl || (plainText && !hasSemanticHtml)) {
+      if (hasUrl || (plainText && !hasRichFormattingHtml)) {
         e.preventDefault();
         e.stopPropagation();
         insertTextWithLinks(plainText);
@@ -875,6 +884,7 @@ const Editor = ({
             label={isToolbarVisible ? "Hide formatting" : "Show formatting"}
           >
             <Button
+              type="button"
               disabled={disabled}
               size="iconSm"
               variant="ghost"
@@ -887,6 +897,7 @@ const Editor = ({
           {variant === "create" && isEnabled("chat_file_attachments") && (
             <Hint label="Image">
               <Button
+                type="button"
                 disabled={disabled}
                 size="iconSm"
                 variant="ghost"
@@ -898,7 +909,12 @@ const Editor = ({
           )}
 
           <EmojiPopover onEmojiSelect={onEmojiSelect}>
-            <Button disabled={disabled} size="iconSm" variant="ghost">
+            <Button
+              type="button"
+              disabled={disabled}
+              size="iconSm"
+              variant="ghost"
+            >
               <Smile className="size-4" />
             </Button>
           </EmojiPopover>
@@ -934,6 +950,7 @@ const Editor = ({
 
           {variant === "create" && (
             <Button
+              type="button"
               title="Send Message"
               disabled={disabled || isEmpty}
               onClick={() => {

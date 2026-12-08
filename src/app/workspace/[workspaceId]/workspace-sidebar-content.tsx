@@ -1,14 +1,11 @@
 "use client";
 
-import {
-  HashIcon,
-  MessageSquareText,
-  SendHorizonal,
-  Loader,
-  Users,
-} from "lucide-react";
+import { HashIcon, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useGetChannels } from "@/features/channels/api/use-get-channels";
 import { useCreateChannelModal } from "@/features/channels/store/use-create-channel-modal";
+import { useCreateProjectBoardModal } from "@/features/projects/store/use-create-project-board-modal";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useGetMembers } from "@/features/members/api/use-get-members";
 import { useChannelId } from "@/hooks/use-channel-id";
@@ -29,7 +26,9 @@ export const WorkspaceSidebarContent = () => {
   const channelId = useChannelId();
   const memberId = useMemberId();
 
+  const router = useRouter();
   const [_open, setOpen] = useCreateChannelModal();
+  const [, setCreateProjectOpen] = useCreateProjectBoardModal();
 
   const { data: member } = useCurrentMember({ workspaceId });
   const { data: channels, isLoading: channelsLoading } = useGetChannels({
@@ -43,8 +42,13 @@ export const WorkspaceSidebarContent = () => {
 
   if (channelsLoading || membersLoading || chatsLoading) {
     return (
-      <div className="flex items-center justify-center p-4">
-        <Loader className="size-4 animate-spin text-sidebar-foreground" />
+      <div className="space-y-2 p-3">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton
+            key={i}
+            className="h-7 w-full rounded-md bg-sidebar-accent/60"
+          />
+        ))}
       </div>
     );
   }
@@ -72,7 +76,14 @@ export const WorkspaceSidebarContent = () => {
       )}
 
       {projectChats && projectChats.length !== 0 && (
-        <WorkspaceSection label="Groups">
+        <WorkspaceSection
+          label="Groups"
+          hint="New Group"
+          onNew={() => {
+            setCreateProjectOpen(true);
+            router.push(`/projects/${workspaceId}`);
+          }}
+        >
           {projectChats.map((item) => (
             <SidebarItem
               key={item._id}

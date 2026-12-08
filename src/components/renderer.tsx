@@ -1,4 +1,5 @@
 import Quill from "quill";
+import "quill/dist/quill.snow.css";
 import { useEffect, useRef, useState } from "react";
 
 const Embed = Quill.import("blots/embed") as any;
@@ -196,6 +197,33 @@ const Renderer = ({ value }: RendererProps) => {
 
         textNode.parentNode?.replaceChild(fragment, textNode);
       });
+
+      // Enhance code blocks with a clean bordered header and Copy button
+      container
+        .querySelectorAll(".ql-code-block-container")
+        .forEach((block) => {
+          if (block.querySelector("[data-copy-code]")) return;
+
+          const header = document.createElement("div");
+          header.className =
+            "code-block-header flex items-center justify-between px-3 py-1.5 border-b border-border bg-muted/70 text-[11px] text-muted-foreground select-none";
+
+          const label = document.createElement("span");
+          label.className = "font-mono font-medium uppercase tracking-wider";
+          label.textContent = "Code";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.setAttribute("data-copy-code", "true");
+          copyBtn.className =
+            "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-background/80 transition-colors cursor-pointer";
+          copyBtn.innerHTML =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span>';
+
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          block.insertBefore(header, block.firstChild);
+        });
     } catch (e) {
       console.error("Renderer failed to parse value", e);
     }
@@ -224,6 +252,29 @@ const Renderer = ({ value }: RendererProps) => {
 
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
+      const copyBtn = target.closest(
+        "[data-copy-code]",
+      ) as HTMLButtonElement | null;
+      if (copyBtn) {
+        e.stopPropagation();
+        const block = copyBtn.closest(".ql-code-block-container");
+        if (block) {
+          const lines = Array.from(
+            block.querySelectorAll(".ql-code-block"),
+          ).map((el) => el.textContent || "");
+          const codeText = lines.join("\n");
+          navigator.clipboard.writeText(codeText).then(() => {
+            const original = copyBtn.innerHTML;
+            copyBtn.innerHTML =
+              '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500"><path d="M20 6 9 17l-5-5"/></svg><span class="text-emerald-500">Copied</span>';
+            setTimeout(() => {
+              copyBtn.innerHTML = original;
+            }, 1800);
+          });
+        }
+        return;
+      }
+
       if (target.tagName.toUpperCase() === "IMG") {
         setLightboxUrl((target as HTMLImageElement).src);
         return;

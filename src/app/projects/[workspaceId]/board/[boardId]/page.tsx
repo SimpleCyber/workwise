@@ -4,7 +4,22 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../../../convex/_generated/api";
 import type { Id } from "../../../../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
-import { Plus, Upload, Copy, Check, KeyRound } from "lucide-react";
+import {
+  Plus,
+  Upload,
+  Copy,
+  Check,
+  KeyRound,
+  Users,
+  ChevronDown,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { KanbanBoardSkeleton } from "@/components/skeletons/page-skeletons";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
@@ -324,44 +339,87 @@ export default function ProjectBoardPage({
               <div className="h-4 w-px bg-border mr-1" />
             </>
           )}
-          <Button
-            variant={selectedMemberIds.length === 0 ? "secondary" : "ghost"}
-            size="sm"
-            onClick={handleClearFilter}
-            className="rounded-md px-3 py-1 text-xs"
-          >
-            All Users
-            {selectedMemberIds.length > 0 && (
-              <span className="ml-1 text-xs bg-primary text-primary-foreground rounded-full px-1">
-                {selectedMemberIds.length}
-              </span>
-            )}
-          </Button>
-          {workspaceMembers?.map((member) => {
-            const isSelected = selectedMemberIds.includes(member._id);
-            return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button
-                key={member._id}
-                variant="ghost"
-                size="icon"
-                className="rounded-full h-8 w-8 transition-all hover:bg-muted"
-                onClick={() => handleMemberToggle(member._id)}
-                title={`${isSelected ? "Remove filter for" : "Filter tasks assigned to"} ${member.user?.name || "Unknown User"}`}
+                variant={selectedMemberIds.length > 0 ? "secondary" : "outline"}
+                size="sm"
+                className="h-8 gap-1.5 rounded-md px-2 shrink-0"
+                title="Filter by member"
               >
-                <Avatar
-                  className={`h-9 w-9 border-2 ${isSelected ? "border-blue-500" : "border-transparent"}`}
-                >
-                  <AvatarImage src={member.user?.image || "/placeholder.svg"} />
-                  <AvatarFallback className="text-xs">
-                    {member.user?.name?.charAt(0).toUpperCase() || "U"}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="sr-only">
-                  {member.user?.name || "Unknown User"}
-                </span>
+                {selectedMemberIds.length === 1 ? (
+                  (() => {
+                    const selected = workspaceMembers?.find(
+                      (m) => m._id === selectedMemberIds[0],
+                    );
+                    return (
+                      <Avatar className="h-5 w-5">
+                        <AvatarImage
+                          src={selected?.user?.image || "/placeholder.svg"}
+                        />
+                        <AvatarFallback className="text-[10px]">
+                          {selected?.user?.name?.charAt(0).toUpperCase() || "U"}
+                        </AvatarFallback>
+                      </Avatar>
+                    );
+                  })()
+                ) : (
+                  <Users className="size-4" />
+                )}
+                {selectedMemberIds.length > 1 && (
+                  <span className="text-xs font-semibold">
+                    {selectedMemberIds.length}
+                  </span>
+                )}
+                <ChevronDown className="size-3 opacity-70" />
               </Button>
-            );
-          })}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-56 max-h-72 overflow-y-auto"
+            >
+              <DropdownMenuItem
+                onClick={handleClearFilter}
+                className="cursor-pointer justify-between"
+              >
+                <span className="font-medium">All Users</span>
+                {selectedMemberIds.length === 0 && (
+                  <Check className="size-4 text-primary" />
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {workspaceMembers?.map((member) => {
+                const isSelected = selectedMemberIds.includes(member._id);
+                return (
+                  <DropdownMenuItem
+                    key={member._id}
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      handleMemberToggle(member._id);
+                    }}
+                    className="cursor-pointer justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Avatar className="h-6 w-6 shrink-0">
+                        <AvatarImage
+                          src={member.user?.image || "/placeholder.svg"}
+                        />
+                        <AvatarFallback className="text-[10px]">
+                          {member.user?.name?.charAt(0).toUpperCase() || "U"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="truncate text-sm">
+                        {member.user?.name || "Unknown User"}
+                      </span>
+                    </div>
+                    {isSelected && (
+                      <Check className="size-4 text-primary shrink-0" />
+                    )}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

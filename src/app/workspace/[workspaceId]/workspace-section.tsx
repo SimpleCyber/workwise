@@ -50,7 +50,7 @@ export const WorkspaceSection = ({
               onClick={onNew}
               variant="transparent"
               size="iconSm"
-              className="ml-auto size-6 shrink-0 p-0.5 text-sm text-muted-foreground [[data-sidebar=true]_&]:text-sidebar-foreground/75 md:text-[#F9EDFFCC] opacity-0 transition-opacity group-hover:opacity-100"
+              className="ml-auto size-6 shrink-0 p-0.5 text-sm text-muted-foreground [[data-sidebar=true]_&]:text-sidebar-foreground/75 md:text-[#F9EDFFCC] opacity-100 md:opacity-0 transition-opacity md:group-hover:opacity-100"
             >
               <PlusIcon className="size-5" />
             </Button>
