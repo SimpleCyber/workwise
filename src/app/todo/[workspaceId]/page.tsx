@@ -18,6 +18,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { BoardGridSkeleton } from "@/components/skeletons/page-skeletons";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
@@ -239,12 +240,13 @@ const TodoWorkspacePage = () => {
   return (
     <div className="flex h-full flex-col">
       <ConfirmDialog />
-      <div className="flex h-[49px] items-center border-b bg-background px-4">
+      <div className="flex h-[49px] items-center border-b bg-background px-3 sm:px-4">
+        <MobileSidebarTrigger />
         {isMobile && (
           <Button
             variant="ghost"
             size="icon"
-            className="mr-2"
+            className="mr-1 h-8 w-8 shrink-0"
             onClick={() => router.push(`/workspace/${workspaceId}`)}
           >
             <ChevronLeft className="size-5" />

@@ -41,8 +41,8 @@ export const WorkspaceSidebarContent = () => {
               className={cn(
                 "h-8 justify-start px-3 text-xs sm:text-sm font-normal w-full",
                 isActive("")
-                  ? "bg-accent text-accent-foreground md:bg-sidebar-accent md:text-sidebar-accent-foreground font-semibold"
-                  : "text-foreground/80 hover:bg-accent md:text-sidebar-foreground/75 md:hover:bg-sidebar-accent/50 transition",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 transition",
               )}
               onClick={() => navigateTo("")}
             >
@@ -60,8 +60,8 @@ export const WorkspaceSidebarContent = () => {
               className={cn(
                 "h-8 justify-start px-3 text-xs sm:text-sm font-normal w-full",
                 isActive("/checkin")
-                  ? "bg-accent text-accent-foreground md:bg-sidebar-accent md:text-sidebar-accent-foreground font-semibold"
-                  : "text-foreground/80 hover:bg-accent md:text-sidebar-foreground/75 md:hover:bg-sidebar-accent/50 transition",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 transition",
               )}
               onClick={() => navigateTo("/checkin")}
             >
@@ -79,8 +79,8 @@ export const WorkspaceSidebarContent = () => {
               className={cn(
                 "h-8 justify-start px-3 text-xs sm:text-sm font-normal w-full",
                 isActive("/members")
-                  ? "bg-accent text-accent-foreground md:bg-sidebar-accent md:text-sidebar-accent-foreground font-semibold"
-                  : "text-foreground/80 hover:bg-accent md:text-sidebar-foreground/75 md:hover:bg-sidebar-accent/50 transition",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 transition",
               )}
               onClick={() => navigateTo("/members")}
             >
@@ -98,8 +98,8 @@ export const WorkspaceSidebarContent = () => {
               className={cn(
                 "h-8 justify-start px-3 text-xs sm:text-sm font-normal w-full",
                 isActive("/calendar")
-                  ? "bg-accent text-accent-foreground md:bg-sidebar-accent md:text-sidebar-accent-foreground font-semibold"
-                  : "text-foreground/80 hover:bg-accent md:text-sidebar-foreground/75 md:hover:bg-sidebar-accent/50 transition",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 transition",
               )}
               onClick={() => navigateTo("/calendar")}
             >
@@ -120,8 +120,8 @@ export const WorkspaceSidebarContent = () => {
               className={cn(
                 "h-8 justify-start px-3 text-xs sm:text-sm font-normal w-full",
                 isActive("")
-                  ? "bg-accent text-accent-foreground md:bg-sidebar-accent md:text-sidebar-accent-foreground font-semibold"
-                  : "text-foreground/80 hover:bg-accent md:text-sidebar-foreground/75 md:hover:bg-sidebar-accent/50 transition",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 transition",
               )}
               onClick={() => navigateTo("")}
             >
@@ -139,8 +139,8 @@ export const WorkspaceSidebarContent = () => {
               className={cn(
                 "h-8 justify-start px-3 text-xs sm:text-sm font-normal w-full",
                 isActive("/calendar")
-                  ? "bg-accent text-accent-foreground md:bg-sidebar-accent md:text-sidebar-accent-foreground font-semibold"
-                  : "text-foreground/80 hover:bg-accent md:text-sidebar-foreground/75 md:hover:bg-sidebar-accent/50 transition",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 transition",
               )}
               onClick={() => navigateTo("/calendar")}
             >

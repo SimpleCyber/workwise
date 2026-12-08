@@ -13,9 +13,9 @@ const userItemVariants = cva(
     variants: {
       variant: {
         default:
-          "text-foreground md:text-[#f9EDFFCC] font-medium md:font-normal",
+          "text-foreground [[data-sidebar=true]_&]:text-sidebar-foreground/80 md:text-[#f9EDFFCC] font-medium md:font-normal",
         active:
-          "text-primary/90 md:text-sidebar-foreground bg-accent/90 md:bg-white/20 hover:bg-accent md:hover:bg-white/30",
+          "text-primary/90 bg-accent/90 hover:bg-accent [[data-sidebar=true]_&]:text-sidebar-foreground [[data-sidebar=true]_&]:bg-white/20 [[data-sidebar=true]_&]:hover:bg-white/30 md:text-sidebar-foreground md:bg-white/20 md:hover:bg-white/30",
       },
     },
     defaultVariants: {

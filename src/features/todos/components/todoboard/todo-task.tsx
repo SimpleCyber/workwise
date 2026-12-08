@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useSetAtom } from "jotai";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { useMobile } from "@/hooks/use-mobile";
 import { useUpdateCard } from "@/features/todos/api/use-update-card";
 import { selectedTodoCardAtom } from "@/lib/panel-atoms";
 
@@ -35,6 +36,7 @@ interface TodoTaskProps {
 }
 
 export const TodoTask = ({ card }: TodoTaskProps) => {
+  const isMobile = useMobile();
   const setSelectedCard = useSetAtom(selectedTodoCardAtom);
   const [isHovered, setIsHovered] = useState(false);
   const { mutate: updateCard } = useUpdateCard();
@@ -134,6 +136,55 @@ export const TodoTask = ({ card }: TodoTaskProps) => {
   };
 
   const showCheckCircle = card.isCompleted || isHovered;
+
+  if (isMobile) {
+    const hasMeta =
+      (card.labels && card.labels.length > 0) || Boolean(card.dueDate);
+
+    return (
+      <div
+        className="w-full rounded-xl border border-border/60 bg-card px-3.5 py-3 mb-2 shadow-2xs active:bg-accent/50 transition-colors"
+        onClick={triggerInteraction}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div className="flex items-start gap-3">
+          <div className="pt-0.5 shrink-0">
+            <TodoTaskCheckbox card={card} showCheckCircle={true} />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <h4
+              className={`text-[15px] font-medium leading-snug break-words ${
+                card.isCompleted
+                  ? "line-through text-muted-foreground"
+                  : "text-foreground"
+              }`}
+            >
+              {linkifyText(card.title)}
+            </h4>
+
+            {card.description && (
+              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-1 mt-0.5">
+                {linkifyText(card.description)}
+              </p>
+            )}
+
+            {hasMeta && (
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <TodoTaskDueDate dueDate={card.dueDate} />
+                <TodoTaskLabels labels={card.labels} />
+              </div>
+            )}
+          </div>
+
+          <div className="shrink-0">
+            <TodoTaskDeleteButton cardId={card._id} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Card

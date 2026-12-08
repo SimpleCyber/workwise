@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { Input } from "@/components/ui/input";
+import { useMobile } from "@/hooks/use-mobile";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 
 import { useCreateChannel } from "../api/use-create-channel";
@@ -14,6 +15,7 @@ import { useCreateChannelModal } from "../store/use-create-channel-modal";
 
 export const CreateChannelModal = () => {
   const router = useRouter();
+  const isMobile = useMobile();
   const workspaceId = useWorkspaceId();
   const [open, setOpen] = useCreateChannelModal();
   const [name, setName] = useState("");
@@ -60,20 +62,28 @@ export const CreateChannelModal = () => {
       title="Add a channel"
       description="Channels are where your team communicates. They are best when organized around a topic."
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          value={name}
-          onChange={handleChange}
-          disabled={isPending}
-          required
-          autoFocus
-          minLength={3}
-          maxLength={20}
-          placeholder="e.g. plan-budget"
-        />
+      <form onSubmit={handleSubmit} className="space-y-4 pt-2 pb-2">
+        <div className="relative">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm">
+            #
+          </span>
+          <Input
+            value={name}
+            onChange={handleChange}
+            disabled={isPending}
+            required
+            autoFocus={!isMobile}
+            minLength={3}
+            maxLength={20}
+            placeholder="plan-budget"
+            className="h-11 pl-8 text-base sm:text-sm"
+          />
+        </div>
 
-        <div className="flex justify-end">
-          <Button disabled={isPending}>Create</Button>
+        <div className="flex justify-end pt-1">
+          <Button disabled={isPending} className="w-full sm:w-auto h-10 sm:h-9">
+            Create Channel
+          </Button>
         </div>
       </form>
     </ResponsiveModal>

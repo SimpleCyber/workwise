@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { TriangleAlert, ChevronLeft } from "lucide-react";
 import { KanbanBoardSkeleton } from "@/components/skeletons/page-skeletons";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 import { useMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,8 @@ const BoardPage = ({ params }: BoardPageProps) => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-2 sm:px-4 gap-2">
+      <div className="flex h-[49px] items-center border-b bg-background px-2 sm:px-4 gap-1 sm:gap-2">
+        <MobileSidebarTrigger />
         {isMobile && (
           <Button
             variant="ghost"

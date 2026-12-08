@@ -52,15 +52,17 @@ export const ResponsiveModal = ({
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent
-          className={className ? `max-h-[85vh] ${className}` : "max-h-[85vh]"}
+          className={className ? `max-h-[85dvh] ${className}` : "max-h-[85dvh]"}
         >
-          <DrawerHeader className="text-left">
+          <DrawerHeader className="text-left px-4 pt-4 pb-2">
             {title && <DrawerTitle>{title}</DrawerTitle>}
             {description && (
               <DrawerDescription>{description}</DrawerDescription>
             )}
           </DrawerHeader>
-          <div className="px-4 pb-12 overflow-y-auto w-full">{children}</div>
+          <div className="px-4 pt-1 pb-8 overflow-y-auto w-full">
+            {children}
+          </div>
         </DrawerContent>
       </Drawer>
     );

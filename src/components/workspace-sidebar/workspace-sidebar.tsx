@@ -35,7 +35,10 @@ export const WorkspaceSidebar = ({ children }: WorkspaceSidebarProps) => {
   }
 
   return (
-    <div className="flex h-full flex-col gap-y-2 bg-background md:bg-sidebar text-foreground md:text-sidebar-foreground border-r border-border md:border-sidebar-border">
+    <div
+      data-sidebar="true"
+      className="flex h-full flex-col gap-y-2 bg-sidebar text-sidebar-foreground border-r border-sidebar-border"
+    >
       {/* rounded-tl */}
       <WorkspaceHeader
         workspace={workspace}

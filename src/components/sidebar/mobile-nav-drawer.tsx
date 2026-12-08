@@ -116,7 +116,7 @@ export const MobileNavDrawer = ({ sidebarContent }: MobileNavDrawerProps) => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side="left"
-        className="w-[80vw] max-w-[300px] p-0 bg-background text-foreground border-r border-border md:hidden flex flex-row gap-0 [&>button]:text-foreground [&>button]:right-2.5 [&>button]:top-3"
+        className="w-[80vw] max-w-[300px] p-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border md:hidden flex flex-row gap-0 [&>button]:text-sidebar-foreground [&>button]:right-2.5 [&>button]:top-3"
       >
         <VisuallyHidden>
           <SheetTitle>Workspace Navigation</SheetTitle>

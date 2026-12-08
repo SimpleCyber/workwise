@@ -6,6 +6,8 @@ import { useState, useMemo } from "react";
 import { toast } from "sonner";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMobile } from "@/hooks/use-mobile";
 import { useGetCards } from "@/features/todos/api/use-get-cards";
 
 import type { Id } from "../../../../../convex/_generated/dataModel";
@@ -32,6 +34,7 @@ interface TodoListProps {
 }
 
 export const TodoList = ({ list, dragHandleProps }: TodoListProps) => {
+  const isMobile = useMobile();
   const [isAddingCard, setIsAddingCard] = useState(false);
   const { data: cards, isLoading } = useGetCards({ listId: list._id });
   const { mutate: updateList } = useUpdateList();
@@ -104,6 +107,85 @@ export const TodoList = ({ list, dragHandleProps }: TodoListProps) => {
   };
 
   const collapsedWidth = getCollapsedWidth();
+
+  if (isMobile) {
+    const activeCards = sortedCards.filter((c) => !c.isCompleted);
+    const completedCards = sortedCards.filter((c) => c.isCompleted);
+    const progressPct =
+      taskCounts.total > 0
+        ? Math.round((taskCounts.completed / taskCounts.total) * 100)
+        : 0;
+
+    return (
+      <div className="w-full space-y-3">
+        {/* Clean Mobile List Header + Progress */}
+        <div className="rounded-xl border border-border/60 bg-card/60 px-3.5 py-2.5 space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">
+                {list.name}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {taskCounts.completed} of {taskCounts.total} completed
+              </p>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+                {progressPct}%
+              </span>
+            </div>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+            <div
+              className="h-full bg-primary transition-all duration-300 rounded-full"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-border/60 bg-card p-3.5 flex items-center gap-3"
+              >
+                <Skeleton className="h-5 w-5 rounded-full shrink-0" />
+                <div className="space-y-1.5 flex-1">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : sortedCards.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border p-8 text-center">
+            <p className="text-sm font-medium text-foreground">No tasks yet</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Tap + below to add your first task to {list.name}.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {activeCards.map((card) => (
+              <TodoTask key={card._id} card={card} />
+            ))}
+
+            {completedCards.length > 0 && (
+              <div className="pt-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2">
+                  Completed ({completedCards.length})
+                </p>
+                {completedCards.map((card) => (
+                  <TodoTask key={card._id} card={card} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

@@ -12,6 +12,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { ChatWorkspaceSkeleton } from "@/components/skeletons/page-skeletons";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
@@ -82,12 +83,13 @@ const WorkspaceIdPage = () => {
   if (isMobile) {
     return (
       <div className="flex flex-col h-full bg-background pb-20">
-        <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md px-4 py-4 flex items-center justify-between border-b">
-          <div className="flex items-center gap-x-3">
-            <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20 shrink-0">
+        <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md px-3 py-3 flex items-center justify-between border-b">
+          <div className="flex items-center gap-x-2 min-w-0">
+            <MobileSidebarTrigger />
+            <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20 shrink-0">
               {workspace?.name?.charAt(0).toUpperCase()}
             </div>
-            <h1 className="text-xl font-bold truncate max-w-[200px]">
+            <h1 className="text-lg font-bold truncate max-w-[180px]">
               {workspace?.name}
             </h1>
           </div>

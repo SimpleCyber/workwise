@@ -229,7 +229,7 @@ export const CleanAdminDashboard = ({
           </div>
 
           {/* Center Date & Live Clock */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-border/60 shadow-2xs">
               <Clock className="w-4 h-4 text-primary animate-pulse" />
               <span className="font-mono text-xs font-bold text-foreground">
@@ -371,33 +371,40 @@ export const CleanAdminDashboard = ({
         className="w-full space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-2">
-          <TabsList className="bg-muted/40 p-1 rounded-xl border border-border/50">
+          <TabsList className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto h-auto bg-muted/40 p-1 rounded-xl border border-border/50 gap-1">
             <TabsTrigger
               value="overview"
-              className="text-xs px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold"
+              className="text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold truncate"
             >
-              <Users className="w-3.5 h-3.5 mr-1.5" />
-              Live Overview
+              <Users className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+              <span className="sm:hidden">Overview</span>
+              <span className="hidden sm:inline">Live Overview</span>
             </TabsTrigger>
             <TabsTrigger
               value="approvals"
-              className="text-xs px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold"
+              className="text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold truncate"
             >
-              <Clock className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
-              Timesheet Queue ({pendingRecords.length})
+              <Clock className="w-3.5 h-3.5 mr-1.5 text-amber-500 shrink-0" />
+              <span className="sm:hidden">
+                Timesheet ({pendingRecords.length})
+              </span>
+              <span className="hidden sm:inline">
+                Timesheet Queue ({pendingRecords.length})
+              </span>
             </TabsTrigger>
             <TabsTrigger
               value="leaves"
-              className="text-xs px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold"
+              className="text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold truncate"
             >
-              <CalendarIcon className="w-3.5 h-3.5 mr-1.5" />
-              Schedule & Leaves
+              <CalendarIcon className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+              <span className="sm:hidden">Schedule</span>
+              <span className="hidden sm:inline">Schedule &amp; Leaves</span>
             </TabsTrigger>
             <TabsTrigger
               value="analytics"
-              className="text-xs px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold"
+              className="text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold truncate"
             >
-              <TrendingUp className="w-3.5 h-3.5 mr-1.5" />
+              <TrendingUp className="w-3.5 h-3.5 mr-1.5 shrink-0" />
               Analytics
             </TabsTrigger>
           </TabsList>

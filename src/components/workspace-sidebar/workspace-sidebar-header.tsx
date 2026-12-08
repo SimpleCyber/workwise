@@ -172,7 +172,7 @@ export const WorkspaceHeader = ({
           <DropdownMenuTrigger asChild>
             <Button
               variant="transparent"
-              className="w-auto overflow-hidden p-1.5 text-lg font-semibold text-foreground md:text-sidebar-foreground hover:bg-accent md:hover:bg-sidebar-accent"
+              className="w-auto overflow-hidden p-1.5 text-lg font-semibold text-sidebar-foreground hover:bg-sidebar-accent"
               size="sm"
             >
               <span className="truncate">{workspace.name}</span>
@@ -224,10 +224,8 @@ export const WorkspaceHeader = ({
               variant="transparent"
               size="iconSm"
               onClick={btn1.onClick}
-              className={`text-foreground md:text-sidebar-foreground hover:bg-accent md:hover:bg-sidebar-accent ${
-                btn1.active
-                  ? "bg-accent md:bg-sidebar-accent text-primary font-bold"
-                  : ""
+              className={`text-sidebar-foreground hover:bg-sidebar-accent ${
+                btn1.active ? "bg-sidebar-accent text-primary font-bold" : ""
               }`}
             >
               <Btn1Icon className="size-4" />
@@ -239,7 +237,7 @@ export const WorkspaceHeader = ({
               variant="transparent"
               size="iconSm"
               onClick={btn2.onClick}
-              className="text-foreground md:text-sidebar-foreground hover:bg-accent md:hover:bg-sidebar-accent"
+              className="text-sidebar-foreground hover:bg-sidebar-accent"
             >
               <Btn2Icon className="size-4" />
             </Button>

@@ -15,6 +15,7 @@ import { useChannelId } from "@/hooks/use-channel-id";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useMobile } from "@/hooks/use-mobile";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 interface HeaderProps {
   channelName: string;
@@ -92,14 +93,16 @@ export const Header = ({ channelName }: HeaderProps) => {
   };
 
   return (
-    <div className="flex h-[49px] items-center overflow-hidden border-b bg-background px-4">
+    <div className="flex h-[49px] items-center overflow-hidden border-b bg-background px-3 sm:px-4">
       <ConfirmDialog />
+
+      <MobileSidebarTrigger />
 
       {isMobile && (
         <Button
           variant="ghost"
           size="icon"
-          className="mr-2"
+          className="mr-1 h-8 w-8 shrink-0"
           onClick={() => router.push(`/workspace/${workspaceId}`)}
         >
           <ChevronLeft className="size-5" />

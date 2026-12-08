@@ -86,7 +86,7 @@ export const TodoTaskCheckbox = ({
               className={`
                 w-4
                 h-4
-                rounded-full 
+                rounded-[5px] md:rounded-full 
                 border-2 
                 flex 
                 items-center 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -91,7 +91,6 @@ export const TodoAddList = ({ boardId }: TodoAddListProps) => {
           className="w-full h-12 border-2 border-dashed border-muted-foreground/25 hover:border-muted-foreground/50"
           onClick={() => setIsAddingList(true)}
         >
-          <Plus className="size-4 mr-2" />
           Add a list
         </Button>
       )}

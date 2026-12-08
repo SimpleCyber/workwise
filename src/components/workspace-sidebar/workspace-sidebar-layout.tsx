@@ -106,73 +106,81 @@ const WorkspaceLayout = ({
           onToggleWorkspacePanel={togglePanel}
         />
 
-        <ResizablePanelGroup
-          direction="horizontal"
-          key={activeRightPanel ? "with-right-panel" : "without-right-panel"}
-          autoSaveId={`${autoSaveId}${activeRightPanel ? "-with-right" : ""}`}
-        >
-          <ResizablePanel
-            ref={leftPanelRef}
-            defaultSize={defaultPanelSize}
-            minSize={minPanelSize}
-            maxSize={maxPanelSize}
-            className="hidden md:block bg-sidebar"
-            onResize={handlePanelResize}
-          >
-            <WorkspaceSidebar>{sidebarContent}</WorkspaceSidebar>
-          </ResizablePanel>
-
-          <ResizableHandle withHandle className="hidden md:flex" />
-
-          <ResizablePanel
-            defaultSize={calculatedMainPanelSize}
-            minSize={mainPanelMinSize}
-            className="flex flex-col h-full w-full min-w-0"
-          >
+        {isMobile ? (
+          <div className="flex flex-col h-full w-full min-w-0 flex-1">
             <div
-              className={`flex-1 min-h-0 overflow-y-auto md:mb-0 ${hideMobileNav ? "" : "mb-16"}`}
+              className={`flex-1 min-h-0 overflow-y-auto ${hideMobileNav ? "" : "mb-16"}`}
             >
               {children}
             </div>
-          </ResizablePanel>
 
-          {activeRightPanel && (
-            <>
-              <ResizableHandle withHandle className="hidden md:flex" />
-              <ResizablePanel
-                minSize={rightPanelMinSize}
-                defaultSize={rightPanelDefaultSize}
-                className="hidden md:block"
+            {activeRightPanel && (
+              <Drawer
+                open={!!activeRightPanel}
+                onOpenChange={(open) => {
+                  if (!open) {
+                    if (onClose) onClose();
+                    setCalendarOpen(false);
+                    setNotificationOpen(false);
+                    setNotesOpen(false);
+                    setSelectedTodoCard(null);
+                  }
+                }}
               >
-                {activeRightPanel}
-              </ResizablePanel>
+                <DrawerContent className="h-[92dvh]">
+                  <div className="h-full overflow-y-auto pt-2">
+                    <div className="mx-auto w-12 h-1.5 rounded-full bg-muted mb-4 shrink-0" />
+                    {activeRightPanel}
+                  </div>
+                </DrawerContent>
+              </Drawer>
+            )}
+          </div>
+        ) : (
+          <ResizablePanelGroup
+            direction="horizontal"
+            key={activeRightPanel ? "with-right-panel" : "without-right-panel"}
+            autoSaveId={`${autoSaveId}${activeRightPanel ? "-with-right" : ""}`}
+          >
+            <ResizablePanel
+              ref={leftPanelRef}
+              defaultSize={defaultPanelSize}
+              minSize={minPanelSize}
+              maxSize={maxPanelSize}
+              className="hidden md:block bg-sidebar"
+              onResize={handlePanelResize}
+            >
+              <WorkspaceSidebar>{sidebarContent}</WorkspaceSidebar>
+            </ResizablePanel>
 
-              {/* Mobile Drawer for Right Panel (Threads/Profiles) */}
-              {isMobile && (
-                <Drawer
-                  open={!!activeRightPanel}
-                  onOpenChange={(open) => {
-                    if (!open) {
-                      if (onClose) onClose();
-                      setCalendarOpen(false);
-                      setNotificationOpen(false);
-                      setNotesOpen(false);
-                      setSelectedTodoCard(null);
-                    }
-                  }}
+            <ResizableHandle withHandle className="hidden md:flex" />
+
+            <ResizablePanel
+              defaultSize={calculatedMainPanelSize}
+              minSize={mainPanelMinSize}
+              className="flex flex-col h-full w-full min-w-0"
+            >
+              <div
+                className={`flex-1 min-h-0 overflow-y-auto md:mb-0 ${hideMobileNav ? "" : "mb-16"}`}
+              >
+                {children}
+              </div>
+            </ResizablePanel>
+
+            {activeRightPanel && (
+              <>
+                <ResizableHandle withHandle className="hidden md:flex" />
+                <ResizablePanel
+                  minSize={rightPanelMinSize}
+                  defaultSize={rightPanelDefaultSize}
+                  className="hidden md:block"
                 >
-                  <DrawerContent className="h-[92dvh]">
-                    <div className="h-full overflow-y-auto pt-2">
-                      {/* Handle for visual indicator (drawer style) */}
-                      <div className="mx-auto w-12 h-1.5 rounded-full bg-muted mb-4 shrink-0" />
-                      {activeRightPanel}
-                    </div>
-                  </DrawerContent>
-                </Drawer>
-              )}
-            </>
-          )}
-        </ResizablePanelGroup>
+                  {activeRightPanel}
+                </ResizablePanel>
+              </>
+            )}
+          </ResizablePanelGroup>
+        )}
       </div>
       {!hideMobileNav && <BottomNav />}
     </div>

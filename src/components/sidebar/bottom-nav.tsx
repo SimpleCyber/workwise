@@ -1,14 +1,34 @@
 "use client";
 
-import { MessagesSquare, ListTodo, Kanban, Bell, Menu } from "lucide-react";
+import {
+  MessagesSquare,
+  ListTodo,
+  Kanban,
+  Bell,
+  MoreHorizontal,
+  Settings,
+  CalendarClock,
+  Files,
+  Calendar,
+  Network,
+  KeyRound,
+  Shield,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAtom } from "jotai";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useGetUnreadCount } from "@/hooks/use-notifications";
 import { usePinnedBoard } from "@/hooks/use-pinned-board";
+import { useFeatureFlags } from "@/components/feature-flags";
 import {
-  mobileNavDrawerOpenAtom,
   notificationOpenAtom,
   calendarOpenAtom,
   notesOpenAtom,
@@ -24,8 +44,8 @@ export const BottomNav = () => {
   const workspaceId = useWorkspaceId();
   const unreadCount = useGetUnreadCount();
   const pinnedBoard = usePinnedBoard(workspaceId as Id<"workspaces"> | null);
+  const { isEnabled } = useFeatureFlags();
 
-  const [drawerOpen, setDrawerOpen] = useAtom(mobileNavDrawerOpenAtom);
   const [notificationOpen, setNotificationOpen] = useAtom(notificationOpenAtom);
   const [, setCalendarOpen] = useAtom(calendarOpenAtom);
   const [, setNotesOpen] = useAtom(notesOpenAtom);
@@ -41,23 +61,25 @@ export const BottomNav = () => {
 
   const isChatActive =
     !notificationOpen &&
-    !drawerOpen &&
     (pathname === `/workspace/${workspaceId}` ||
       pathname.startsWith(`/workspace/${workspaceId}/channel`) ||
       pathname.startsWith(`/workspace/${workspaceId}/member`));
 
   const isTodoActive =
-    !notificationOpen &&
-    !drawerOpen &&
-    pathname.startsWith(`/todo/${workspaceId}`);
+    !notificationOpen && pathname.startsWith(`/todo/${workspaceId}`);
 
   const isProjectsActive =
+    !notificationOpen && pathname.startsWith(`/projects/${workspaceId}`);
+
+  const isMoreActive =
     !notificationOpen &&
-    !drawerOpen &&
-    pathname.startsWith(`/projects/${workspaceId}`);
+    (pathname.startsWith(`/workspace/${workspaceId}/profile`) ||
+      pathname.startsWith(`/data-room/${workspaceId}`) ||
+      pathname.startsWith(`/attendance/${workspaceId}`) ||
+      pathname.startsWith(`/test/${workspaceId}`) ||
+      pathname.startsWith(`/secrets/${workspaceId}`));
 
   const handleOpenNotifications = () => {
-    setDrawerOpen(false);
     setNotificationOpen((prev) => {
       const next = !prev;
       if (next) {
@@ -68,6 +90,14 @@ export const BottomNav = () => {
       }
       return next;
     });
+  };
+
+  const handleOpenCalendar = () => {
+    setCalendarOpen(true);
+    setNotificationOpen(false);
+    setNotesOpen(false);
+    setProjectTask(null);
+    setTodoCard(null);
   };
 
   return (
@@ -140,21 +170,94 @@ export const BottomNav = () => {
         <span className="text-[10px] font-medium">Alerts</span>
       </button>
 
-      <button
-        onClick={() => {
-          setNotificationOpen(false);
-          setDrawerOpen(true);
-        }}
-        className={cn(
-          "flex flex-1 flex-col items-center justify-center gap-y-1 py-1 transition-colors duration-200",
-          drawerOpen
-            ? "text-sidebar-accent-foreground"
-            : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-        )}
-      >
-        <Menu className={cn("size-5", drawerOpen && "scale-110")} />
-        <span className="text-[10px] font-medium">More</span>
-      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            className={cn(
+              "flex flex-1 flex-col items-center justify-center gap-y-1 py-1 transition-colors duration-200 outline-none",
+              isMoreActive
+                ? "text-sidebar-accent-foreground"
+                : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
+            )}
+          >
+            <MoreHorizontal
+              className={cn("size-5", isMoreActive && "scale-110")}
+            />
+            <span className="text-[10px] font-medium">More</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          side="top"
+          align="end"
+          sideOffset={10}
+          className="w-48 mb-1"
+        >
+          <DropdownMenuItem
+            onClick={() => {
+              setNotificationOpen(false);
+              router.push(`/workspace/${workspaceId}/profile`);
+            }}
+            className="cursor-pointer py-2.5"
+          >
+            <Settings className="size-4 mr-2.5" />
+            Settings
+          </DropdownMenuItem>
+          {isEnabled("header_calendar") && (
+            <DropdownMenuItem
+              onClick={handleOpenCalendar}
+              className="cursor-pointer py-2.5"
+            >
+              <CalendarClock className="size-4 mr-2.5" />
+              Calendar
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          {isEnabled("data_room") && (
+            <DropdownMenuItem
+              onClick={() => router.push(`/data-room/${workspaceId}`)}
+              className="cursor-pointer py-2"
+            >
+              <Files className="size-4 mr-2.5" />
+              Documents
+            </DropdownMenuItem>
+          )}
+          {isEnabled("attendance") && (
+            <DropdownMenuItem
+              onClick={() => router.push(`/attendance/${workspaceId}`)}
+              className="cursor-pointer py-2"
+            >
+              <Calendar className="size-4 mr-2.5" />
+              Attendance
+            </DropdownMenuItem>
+          )}
+          {isEnabled("tree_planning") && (
+            <DropdownMenuItem
+              onClick={() => router.push(`/test/${workspaceId}`)}
+              className="cursor-pointer py-2"
+            >
+              <Network className="size-4 mr-2.5" />
+              Planning
+            </DropdownMenuItem>
+          )}
+          {isEnabled("project_keys") && (
+            <DropdownMenuItem
+              onClick={() => router.push(`/secrets/${workspaceId}`)}
+              className="cursor-pointer py-2"
+            >
+              <KeyRound className="size-4 mr-2.5" />
+              Project Keys
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={() => router.push("/admin")}
+            className="cursor-pointer py-2"
+          >
+            <Shield className="size-4 mr-2.5" />
+            Admin Console
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </nav>
   );
 };
