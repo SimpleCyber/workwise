@@ -251,7 +251,7 @@ export default function ProjectBoardPage({
           {showProjectKeys && (
             <Link
               href={`/secrets/${workspaceId}?boardId=${boardId}`}
-              className="hidden md:inline-flex shrink-0"
+              className="shrink-0"
             >
               <Button
                 variant="outline"
