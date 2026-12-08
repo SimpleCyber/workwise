@@ -1,8 +1,10 @@
 "use client";
 
-import { Loader, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { AttendanceDashboardSkeleton } from "@/components/skeletons/page-skeletons";
 
 import { CleanUserCalendar } from "@/features/attendance/components/attendance-calendar";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 
@@ -13,11 +15,7 @@ const CalendarPage = () => {
   });
 
   if (isLoading) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <AttendanceDashboardSkeleton />;
   }
 
   if (!workspace) {
@@ -33,12 +31,13 @@ const CalendarPage = () => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-4">
-        <h1 className="text-lg font-semibold">
+      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
+        <MobileSidebarTrigger />
+        <h1 className="text-base md:text-lg font-semibold truncate">
           My Calendar - {workspace.name}
         </h1>
       </div>
-      <div className="flex-1 p-6 overflow-auto">
+      <div className="flex-1 p-3 md:p-6 overflow-auto">
         <CleanUserCalendar workspaceId={workspaceId} />
       </div>
     </div>

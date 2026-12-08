@@ -101,6 +101,7 @@ import { ResponsiveModal } from "@/components/responsive-modal";
 import { PdfToolsPanel } from "./pdf-tools-panel";
 import { CsvViewer } from "@/features/data-room/components/csv-viewer";
 import { JsonViewer } from "@/features/data-room/components/json-viewer";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 interface FileUploadData {
   file: File;
@@ -895,6 +896,7 @@ const DataRoomWorkspacePage = () => {
         <div className="flex flex-col md:flex-row justify-between md:items-center px-4 py-3 md:py-2 border-b bg-muted/5 gap-3 md:gap-0 overflow-hidden w-full">
           {/* Row 1 Mobile / Left Desktop: Breadcrumbs & Mobile Actions */}
           <div className="flex items-center justify-between w-full md:w-auto md:flex-1 min-w-0">
+            <MobileSidebarTrigger />
             <div className="flex items-center text-[13px] md:text-sm text-muted-foreground min-w-0 overflow-x-auto hide-scrollbar flex-nowrap shrink">
               <span
                 className={cn(

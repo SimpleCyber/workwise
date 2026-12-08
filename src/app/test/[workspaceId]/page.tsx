@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { TreePageSkeleton } from "@/components/skeletons/page-skeletons";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useMobile } from "@/hooks/use-mobile";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { useGetTreeData } from "@/features/test/api/use-get-tree-data";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { TreeFlow } from "@/features/test/components/tree-flow";
 import { ProjectSidebarKanban } from "@/features/projects/components/project-sidebar-kanban";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 import { useFeatureFlags } from "@/components/feature-flags";
 
@@ -66,11 +68,7 @@ export default function TreeWorkspacePage({
   };
 
   if (workspaceLoading || treeLoading) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader2 className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <TreePageSkeleton />;
   }
 
   if (!workspace || !treeData) {
@@ -84,8 +82,11 @@ export default function TreeWorkspacePage({
 
   return (
     <div className="flex h-full flex-col relative">
-      <div className="flex h-[49px] items-center border-b bg-background px-4">
-        <h1 className="text-lg font-semibold">All Data - {workspace.name}</h1>
+      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
+        <MobileSidebarTrigger />
+        <h1 className="text-base md:text-lg font-semibold truncate">
+          All Data - {workspace.name}
+        </h1>
       </div>
       <div
         className="flex-1 overflow-auto p-2 md:p-6 transition-all duration-300 ease-in-out"

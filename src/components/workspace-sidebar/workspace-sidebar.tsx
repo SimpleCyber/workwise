@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle, Loader } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { WorkspaceSidebarSkeleton } from "@/components/skeletons/page-skeletons";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
@@ -21,11 +22,7 @@ export const WorkspaceSidebar = ({ children }: WorkspaceSidebarProps) => {
   });
 
   if (memberLoading || workspaceLoading) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center  bg-gradient-to-bl from-gray-800 to-gray-950">
-        <Loader className="size-5 animate-spin text-white" />
-      </div>
-    );
+    return <WorkspaceSidebarSkeleton />;
   }
 
   if (!workspace || !member) {
@@ -38,7 +35,7 @@ export const WorkspaceSidebar = ({ children }: WorkspaceSidebarProps) => {
   }
 
   return (
-    <div className="flex h-full flex-col gap-y-2 bg-sidebar border-r border-sidebar-border">
+    <div className="flex h-full flex-col gap-y-2 bg-background md:bg-sidebar text-foreground md:text-sidebar-foreground border-r border-border md:border-sidebar-border">
       {/* rounded-tl */}
       <WorkspaceHeader
         workspace={workspace}

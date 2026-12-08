@@ -26,7 +26,6 @@ import {
   Settings,
   User as UserIcon,
   Circle,
-  Loader,
   LayoutGrid,
   Users,
   UserPlus,
@@ -34,6 +33,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { InviteModal } from "@/features/members/components/invite-modal";
+import { ChatWorkspaceSkeleton } from "@/components/skeletons/page-skeletons";
 
 const MobileProfilePage = () => {
   const router = useRouter();
@@ -62,11 +62,7 @@ const MobileProfilePage = () => {
   };
 
   if (userLoading || workspaceLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <ChatWorkspaceSkeleton />;
   }
 
   if (!user) return null;

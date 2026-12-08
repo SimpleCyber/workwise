@@ -15,6 +15,7 @@ import {
   List,
   X,
 } from "lucide-react";
+import { BoardGridSkeleton } from "@/components/skeletons/page-skeletons";
 import Link from "next/link";
 import type React from "react";
 import { useState, useEffect } from "react";
@@ -64,6 +65,7 @@ import type { Id } from "../../../../convex/_generated/dataModel";
 import { WorkspaceOnlyTree } from "./workspace-tree";
 import { useFeatureFlags } from "@/components/feature-flags";
 import { useCreateProjectBoardModal } from "@/features/projects/store/use-create-project-board-modal";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 const ProjectsWorkspacePage = () => {
   const { isEnabled } = useFeatureFlags();
@@ -220,11 +222,7 @@ const ProjectsWorkspacePage = () => {
   };
 
   if (workspaceLoading || boardsLoading || !isMounted) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <BoardGridSkeleton />;
   }
   if (!workspace) {
     return (
@@ -239,14 +237,20 @@ const ProjectsWorkspacePage = () => {
   return (
     <div className="flex h-full flex-col bg-background/30">
       <ConfirmDialog />
-      <div className="flex h-[49px] items-center justify-between border-b bg-background px-4">
-        <h1 className="text-lg font-semibold">
-          Project Boards - {workspace.name}
-        </h1>
-        <div className="flex items-center gap-2">
+      <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+        <div className="flex items-center min-w-0">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
+            <span className="md:hidden">Projects</span>
+            <span className="hidden md:inline">
+              Project Boards - {workspace.name}
+            </span>
+          </h1>
+        </div>
+        <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
           {/* View Mode Toggle */}
           {showTreeView && (
-            <div className="flex border rounded-md p-0.5 h-8 bg-muted/20 flex-shrink-0 mr-2">
+            <div className="flex border rounded-md p-0.5 h-8 bg-muted/20 flex-shrink-0">
               <Button
                 variant={currentView === "list" ? "secondary" : "ghost"}
                 size="icon"
@@ -269,10 +273,11 @@ const ProjectsWorkspacePage = () => {
             <DialogTrigger asChild>
               <Button
                 size="sm"
-                className="bg-gray-600 hover:bg-gray-700 text-white shadow-sm"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm h-8 px-2.5 md:px-3"
               >
-                <Plus className="size-4 mr-2" />
-                New Project Board
+                <Plus className="size-4 md:mr-2" />
+                <span className="hidden md:inline">New Project Board</span>
+                <span className="md:hidden text-xs">New</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">

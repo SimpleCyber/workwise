@@ -10,7 +10,6 @@ import {
 import { WorkspaceSidebar } from "@/components/workspace-sidebar/workspace-sidebar";
 import { useWorkspacePanel } from "./use-workspace-sidebar-panel-context";
 import { BottomNav } from "@/components/sidebar/bottom-nav";
-import { MobileHeader } from "@/components/sidebar/mobile-header";
 import { MobileNavDrawer } from "@/components/sidebar/mobile-nav-drawer";
 import { useAtom } from "jotai";
 import {
@@ -130,7 +129,6 @@ const WorkspaceLayout = ({
             minSize={mainPanelMinSize}
             className="flex flex-col h-full w-full min-w-0"
           >
-            <MobileHeader />
             <div
               className={`flex-1 min-h-0 overflow-y-auto md:mb-0 ${hideMobileNav ? "" : "mb-16"}`}
             >

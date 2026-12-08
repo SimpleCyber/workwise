@@ -21,7 +21,10 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = siteConfig;
 
 export const viewport = {
-  themeColor: "#6d28d9",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
   initialScale: 1,
   width: "device-width",
   maximumScale: 1,
@@ -42,7 +45,7 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
                   enableSystem
                   disableTransitionOnChange
                 >
-                  <Toaster theme="light" richColors closeButton />
+                  <Toaster theme="system" richColors closeButton />
                   <ModalProvider />
 
                   <div className="flex h-screen">

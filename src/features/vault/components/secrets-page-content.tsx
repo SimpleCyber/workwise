@@ -34,6 +34,7 @@ import { useQuery, useMutation } from "convex/react";
 import { toast } from "sonner";
 import { api } from "@/../convex/_generated/api";
 import { useVault } from "../context/vault-context";
+import { SecretsPageSkeleton } from "@/components/skeletons/page-skeletons";
 import { VaultUnlockCard } from "./vault-unlock-modal";
 import { SecretItemRow } from "./secret-item-row";
 import { CreateSecretModal } from "./create-secret-modal";
@@ -499,9 +500,7 @@ export const SecretsPageContent = ({
 
               {/* Secrets List */}
               {secrets === undefined ? (
-                <div className="flex h-40 items-center justify-center">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-                </div>
+                <SecretsPageSkeleton />
               ) : secrets.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 p-8 text-center bg-muted/10">
                   <KeyRound className="size-7 text-muted-foreground/60 mb-2" />

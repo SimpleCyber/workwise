@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { useGetUserAttendance } from "../api/use-get-user-attendance";
 import { AttendanceDetailModal } from "./attendance-detail-modal";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface CleanUserCalendarProps {
   workspaceId: Id<"workspaces">;
@@ -112,8 +113,25 @@ export const CleanUserCalendar = ({ workspaceId }: CleanUserCalendarProps) => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="max-w-6xl mx-auto space-y-4">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-8 w-44" />
+          <Skeleton className="h-9 w-36 rounded-md" />
+        </div>
+        <div className="rounded-xl border border-border p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-6 w-36" />
+            <div className="flex gap-2">
+              <Skeleton className="h-8 w-8 rounded-md" />
+              <Skeleton className="h-8 w-8 rounded-md" />
+            </div>
+          </div>
+          <div className="grid grid-cols-7 gap-1.5">
+            {Array.from({ length: 28 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 sm:h-20 rounded-lg" />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }

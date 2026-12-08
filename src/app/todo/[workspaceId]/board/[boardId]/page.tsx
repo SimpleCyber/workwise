@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Loader, TriangleAlert, ChevronLeft } from "lucide-react";
+import { TriangleAlert, ChevronLeft } from "lucide-react";
+import { KanbanBoardSkeleton } from "@/components/skeletons/page-skeletons";
 
 import { useMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
@@ -39,12 +40,8 @@ const BoardPage = ({ params }: BoardPageProps) => {
     workspaceId: params.workspaceId as Id<"workspaces">,
   });
 
-  if (boardLoading || listsLoading || membersLoading) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+  if (boardLoading || listsLoading) {
+    return <KanbanBoardSkeleton />;
   }
 
   if (!board) {

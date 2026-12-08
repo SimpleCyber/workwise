@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle, Loader } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { ChatWorkspaceSkeleton } from "@/components/skeletons/page-skeletons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -36,11 +37,7 @@ const MemberIdPage = () => {
   }, [workspaceId, memberId, mutate]);
 
   if (isPending) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <ChatWorkspaceSkeleton />;
   }
 
   if (!conversationId) {

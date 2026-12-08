@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { ChatWorkspaceSkeleton } from "@/components/skeletons/page-skeletons";
 
 import { MessageList } from "@/components/message-list";
 import { useGetChannel } from "@/features/channels/api/use-get-channel";
@@ -19,11 +20,7 @@ const ChannelIdPage = () => {
   });
 
   if (channelLoading || status == "LoadingFirstPage") {
-    return (
-      <div className="flex h-full flex-1 items-center justify-center">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <ChatWorkspaceSkeleton />;
   }
 
   if (!channel) {

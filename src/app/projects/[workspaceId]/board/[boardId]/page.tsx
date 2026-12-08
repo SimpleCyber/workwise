@@ -4,7 +4,8 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../../../convex/_generated/api";
 import type { Id } from "../../../../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
-import { Loader2, Plus, Upload, Copy, Check, KeyRound } from "lucide-react";
+import { Plus, Upload, Copy, Check, KeyRound } from "lucide-react";
+import { KanbanBoardSkeleton } from "@/components/skeletons/page-skeletons";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,6 +20,7 @@ import { useGetWorkspaceProjects } from "@/features/test/api/all-data-hook";
 import { useFeatureFlags } from "@/components/feature-flags";
 
 import { useCurrentUser } from "../../../../../features/auth/api/use-current-user";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 import {
   Tooltip,
   TooltipContent,
@@ -192,10 +194,14 @@ export default function ProjectBoardPage({
     }
   }
 
-  if (!board || !lists || membersLoading || userLoading) {
+  if (board === undefined || lists === undefined) {
+    return <KanbanBoardSkeleton />;
+  }
+
+  if (!board) {
     return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader2 className="size-5 animate-spin text-muted-foreground" />
+      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+        Board not found.
       </div>
     );
   }
@@ -214,6 +220,7 @@ export default function ProjectBoardPage({
     <div className="flex h-full flex-col">
       <div className="flex min-h-[49px] flex-wrap sm:flex-nowrap items-center border-b bg-background px-3 sm:px-4 py-2 sm:py-0 gap-2">
         <div className="flex items-center gap-2 min-w-0">
+          <MobileSidebarTrigger />
           <span className="text-xs sm:text-sm text-muted-foreground font-mono bg-muted px-2 py-0.5 sm:py-1 rounded shrink-0">
             {board.boardCode}
           </span>

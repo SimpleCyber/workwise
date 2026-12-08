@@ -1,9 +1,11 @@
 "use client";
 
-import { Loader, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { AttendanceDashboardSkeleton } from "@/components/skeletons/page-skeletons";
 
 import { CleanAdminDashboard } from "@/features/attendance/components/admin-dashboard";
 import { CheckInOut } from "@/features/attendance/components/check-in-out";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
@@ -18,11 +20,7 @@ const AttendanceWorkspacePage = () => {
   });
 
   if (workspaceLoading || memberLoading) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <AttendanceDashboardSkeleton />;
   }
 
   if (!workspace || !member) {
@@ -40,8 +38,9 @@ const AttendanceWorkspacePage = () => {
   if (member.role === "admin") {
     return (
       <div className="flex h-full flex-col">
-        <div className="flex h-[49px] items-center border-b bg-background px-4">
-          <h1 className="text-lg font-semibold">
+        <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
             Admin Dashboard - {workspace.name}
           </h1>
         </div>
@@ -55,8 +54,11 @@ const AttendanceWorkspacePage = () => {
   // Show check-in/out for regular users
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-4">
-        <h1 className="text-lg font-semibold">Attendance - {workspace.name}</h1>
+      <div className="flex h-[49px] items-center border-b bg-background px-3 md:px-4">
+        <MobileSidebarTrigger />
+        <h1 className="text-base md:text-lg font-semibold truncate">
+          Attendance - {workspace.name}
+        </h1>
       </div>
       <div className="flex-1 p-4 sm:p-5 overflow-auto">
         <CheckInOut workspaceId={workspaceId} />

@@ -9,9 +9,9 @@ import {
   Settings,
   MessageSquareText,
   Plus,
-  Loader,
   TriangleAlert,
 } from "lucide-react";
+import { ChatWorkspaceSkeleton } from "@/components/skeletons/page-skeletons";
 
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
@@ -67,11 +67,7 @@ const WorkspaceIdPage = () => {
   ]);
 
   if (workspaceLoading || channelsLoading) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2 bg-background">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <ChatWorkspaceSkeleton />;
   }
 
   if (!workspaceId || !workspaceInfo) {

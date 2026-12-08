@@ -3,7 +3,6 @@
 import { useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Loader,
   Plus,
   ArrowRight,
   Briefcase,
@@ -12,6 +11,7 @@ import {
   Settings,
   Search,
 } from "lucide-react";
+import { WorkspaceHomeSkeleton } from "@/components/skeletons/page-skeletons";
 import { useAuthActions } from "@convex-dev/auth/react";
 
 import { useGetWorkspaces } from "@/features/workspaces/api/use-get-workspaces";
@@ -57,45 +57,31 @@ export default function Home() {
     router,
   ]);
   if (isLoading || flagsLoading || workspaceId) {
-    return (
-      <div className="flex h-screen flex-col items-center justify-center bg-black text-white">
-        <Loader className="size-10 animate-spin text-purple-500" />
-      </div>
-    );
+    return <WorkspaceHomeSkeleton />;
   }
 
   return (
-    <div className="min-h-screen w-full bg-black text-white selection:bg-purple-500/30 overflow-hidden relative">
-      {/* Background Ambient */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-purple-900/20 rounded-full blur-[100px]" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-blue-900/20 rounded-full blur-[100px]" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl p-8 space-y-12">
+    <div className="min-h-[100dvh] w-full bg-background text-foreground overflow-x-hidden relative">
+      <div className="relative z-10 mx-auto max-w-6xl p-4 sm:p-8 space-y-8 sm:space-y-12">
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="space-y-1">
-            <h1 className="text-4xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">
               Dashboard
             </h1>
-            <p className="text-gray-400 text-lg">
+            <p className="text-muted-foreground text-sm sm:text-lg">
               Manage your workspaces and teams.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search workspaces..."
-                className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-purple-500 rounded-full w-64"
+                className="pl-10 rounded-full w-64"
               />
             </div>
-            <Button
-              variant="ghost"
-              className="text-gray-400 hover:text-white"
-              onClick={() => signOut()}
-            >
+            <Button variant="ghost" onClick={() => signOut()}>
               <LogOut className="mr-2 size-4" />
               Sign Out
             </Button>
@@ -105,24 +91,24 @@ export default function Home() {
         {/* Workspace Section */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-              <LayoutGrid className="w-5 h-5 text-purple-500" />
+            <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+              <LayoutGrid className="w-5 h-5" />
               Your Workspaces
             </h2>
             <Button
               onClick={() => setOpen(true)}
-              className="bg-purple-600 hover:bg-purple-500 text-white rounded-full px-6"
+              className="rounded-full px-4 sm:px-6"
             >
               <Plus className="mr-2 size-4" />
               New Workspace
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Create New Workspace Card (Visual) */}
             <button
               onClick={() => setOpen(true)}
-              className="group relative flex h-full min-h-[180px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/5 p-6 transition-all hover:border-purple-500/50 hover:bg-purple-500/10"
+              className="group relative flex h-full min-h-[140px] sm:min-h-[180px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30 p-6 transition-all hover:border-foreground/40 hover:bg-muted/60"
             >
               <div className="flex size-12 items-center justify-center rounded-full bg-white/5 transition-colors group-hover:bg-purple-500/20 group-hover:scale-110">
                 <Plus className="size-6 text-gray-400 group-hover:text-purple-400" />

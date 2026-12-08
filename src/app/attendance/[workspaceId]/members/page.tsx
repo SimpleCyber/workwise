@@ -42,6 +42,7 @@ import { useUpdateMemberRole } from "@/features/members/api/use-update-member-ro
 import { InviteModal } from "@/features/members/components/invite-modal";
 import { useGetWorkspaceInfo } from "@/features/workspaces/api/use-get-workspace-info";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
+import { MobileSidebarTrigger } from "@/components/sidebar/mobile-sidebar-trigger";
 
 const AttendanceMembersPage = () => {
   const workspaceId = useWorkspaceId();
@@ -147,8 +148,13 @@ const AttendanceMembersPage = () => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center justify-between border-b bg-background px-4">
-        <h1 className="text-lg font-semibold">Members - {workspace.name}</h1>
+      <div className="flex h-[49px] items-center justify-between border-b bg-background px-3 md:px-4 gap-2">
+        <div className="flex items-center min-w-0">
+          <MobileSidebarTrigger />
+          <h1 className="text-base md:text-lg font-semibold truncate">
+            Members - {workspace.name}
+          </h1>
+        </div>
         {canManageMembers && (
           <Button size="sm" onClick={() => setInviteOpen(true)}>
             <UserPlus className="mr-2 size-4" />
@@ -157,7 +163,7 @@ const AttendanceMembersPage = () => {
         )}
       </div>
 
-      <div className="flex-1 p-6 overflow-auto">
+      <div className="flex-1 p-3 md:p-6 overflow-auto">
         <div className="mx-auto max-w-6xl space-y-6">
           {/* Header */}
           <div>

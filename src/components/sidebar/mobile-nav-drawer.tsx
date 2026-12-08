@@ -116,17 +116,17 @@ export const MobileNavDrawer = ({ sidebarContent }: MobileNavDrawerProps) => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side="left"
-        className="w-[88vw] max-w-[360px] p-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border md:hidden flex flex-row gap-0 [&>button]:text-sidebar-foreground"
+        className="w-[80vw] max-w-[300px] p-0 bg-background text-foreground border-r border-border md:hidden flex flex-row gap-0 [&>button]:text-foreground [&>button]:right-2.5 [&>button]:top-3"
       >
         <VisuallyHidden>
           <SheetTitle>Workspace Navigation</SheetTitle>
         </VisuallyHidden>
 
-        {/* Left App Rail (Slack-style) */}
-        <div className="flex h-full w-[64px] shrink-0 flex-col items-center gap-y-3 bg-sidebar-background/95 border-r border-sidebar-border py-3">
+        {/* Left App Rail (Compact Slack-style) */}
+        <div className="flex h-full w-[50px] shrink-0 flex-col items-center gap-y-2 bg-sidebar-background border-r border-sidebar-border py-2.5">
           <WorkspaceSwitcher />
 
-          <div className="flex flex-1 flex-col items-center gap-y-2 overflow-y-auto py-2 w-full px-1">
+          <div className="flex flex-1 flex-col items-center gap-y-1.5 overflow-y-auto py-1.5 w-full px-1">
             {visibleNavigationItems.map((item) => {
               const isActive =
                 pathname.startsWith(item.matchPrefix) &&
@@ -137,14 +137,14 @@ export const MobileNavDrawer = ({ sidebarContent }: MobileNavDrawerProps) => {
                   key={item.matchPrefix}
                   onClick={() => handleNavigate(item.path)}
                   className={cn(
-                    "flex flex-col items-center justify-center w-full py-1.5 rounded-lg transition-colors gap-y-0.5",
+                    "flex flex-col items-center justify-center w-full py-1.5 rounded-md transition-colors gap-y-0.5",
                     isActive
                       ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                      : "text-sidebar-foreground/65 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
                   )}
                 >
-                  <item.icon className="size-5" />
-                  <span className="text-[10px] font-medium leading-none">
+                  <item.icon className="size-4" />
+                  <span className="text-[9px] font-medium leading-none truncate max-w-full px-0.5">
                     {item.label}
                   </span>
                 </button>
@@ -152,32 +152,30 @@ export const MobileNavDrawer = ({ sidebarContent }: MobileNavDrawerProps) => {
             })}
           </div>
 
-          <div className="mt-auto flex flex-col items-center gap-y-2 pt-2 border-t border-sidebar-border/60 w-full px-1">
+          <div className="mt-auto flex flex-col items-center gap-y-1.5 pt-2 border-t border-sidebar-border/60 w-full px-1">
             <button
               onClick={() =>
                 handleNavigate(`/workspace/${workspaceId}/profile`)
               }
               className={cn(
-                "flex flex-col items-center justify-center w-full py-1.5 rounded-lg transition-colors gap-y-0.5",
+                "flex flex-col items-center justify-center w-full py-1.5 rounded-md transition-colors gap-y-0.5",
                 pathname.startsWith(`/workspace/${workspaceId}/profile`)
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50",
+                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/50",
               )}
             >
-              <UserCircle className="size-5" />
-              <span className="text-[10px] font-medium leading-none">
+              <UserCircle className="size-4" />
+              <span className="text-[9px] font-medium leading-none">
                 Profile
               </span>
             </button>
 
             <button
               onClick={() => handleNavigate("/admin")}
-              className="flex flex-col items-center justify-center w-full py-1.5 rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground transition-colors gap-y-0.5"
+              className="flex flex-col items-center justify-center w-full py-1.5 rounded-md text-sidebar-foreground/65 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground transition-colors gap-y-0.5"
             >
               <Shield className="size-4" />
-              <span className="text-[10px] font-medium leading-none">
-                Admin
-              </span>
+              <span className="text-[9px] font-medium leading-none">Admin</span>
             </button>
 
             <div className="pt-1">

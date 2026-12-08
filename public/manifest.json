@@ -4,8 +4,8 @@
   "description": "Collaborate with your team using real-time messaging, rich text editing, and emoji support.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#6d28d9",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
   "icons": [
     {
       "src": "/icon-192x192.png",

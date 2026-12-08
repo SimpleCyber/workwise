@@ -41,6 +41,7 @@ import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useMobile } from "@/hooks/use-mobile";
+import { NotificationListSkeleton } from "@/components/skeletons/page-skeletons";
 import {
   Drawer,
   DrawerContent,
@@ -249,33 +250,20 @@ export const DraggableNotificationPanel = () => {
     <Tabs
       value={activeCategory}
       onValueChange={(value) => setActiveCategory(value as any)}
-      className="w-full h-full flex flex-col bg-gradient-to-r from-muted/50 to-card"
+      className="w-full h-full flex flex-col bg-background"
     >
-      <div className="p-4 border-b border-border no-drag">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="all" className="flex items-center gap-1 text-xs">
-            <Bell className="w-3 h-3" />
+      <div className="px-3 py-2.5 border-b border-border/60 no-drag">
+        <TabsList className="grid w-full grid-cols-4 h-8 bg-muted/60 p-0.5">
+          <TabsTrigger value="all" className="text-xs rounded-md">
             All
           </TabsTrigger>
-          <TabsTrigger
-            value="attendance"
-            className="flex items-center gap-1 text-xs"
-          >
-            <Users className="w-3 h-3" />
+          <TabsTrigger value="attendance" className="text-xs rounded-md">
             Attend
           </TabsTrigger>
-          <TabsTrigger
-            value="projects"
-            className="flex items-center gap-1 text-xs"
-          >
-            <Briefcase className="w-3 h-3" />
+          <TabsTrigger value="projects" className="text-xs rounded-md">
             Projects
           </TabsTrigger>
-          <TabsTrigger
-            value="dataroom"
-            className="flex items-center gap-1 text-xs"
-          >
-            <FolderOpen className="w-3 h-3" />
+          <TabsTrigger value="dataroom" className="text-xs rounded-md">
             Docs
           </TabsTrigger>
         </TabsList>
@@ -286,76 +274,58 @@ export const DraggableNotificationPanel = () => {
         className="mt-0 flex-1 overflow-hidden"
       >
         <ScrollArea
-          className={cn("no-drag", isMobile ? "h-[60vh] pb-10" : "h-[400px]")}
+          className={cn("no-drag", isMobile ? "h-[68dvh] pb-8" : "h-[400px]")}
         >
           {isLoading ? (
-            <div className="flex items-center justify-center p-8">
-              <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-500 border-t-transparent"></div>
-            </div>
+            <NotificationListSkeleton />
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center">
-              <Bell className="w-12 h-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">
-                No notifications
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                You are all caught up!
+              <Bell className="w-8 h-8 text-muted-foreground/40 mb-3" />
+              <p className="text-sm font-medium text-foreground">
+                All caught up
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                No new notifications here.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-border">
+            <div className="divide-y divide-border/50">
               {notifications.map((notification) => (
                 <div
                   key={notification._id}
-                  className={`p-4 hover:bg-muted/50 transition-colors ${
-                    !notification.isRead ? "bg-blue-500/10" : ""
-                  }`}
+                  className={cn(
+                    "px-4 py-3 hover:bg-muted/40 transition-colors",
+                    !notification.isRead && "bg-muted/25",
+                  )}
                 >
-                  <div className="flex gap-3">
-                    <div className="flex-shrink-0 mt-1">
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 mt-0.5 opacity-80">
                       {getNotificationIcon(notification.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="text-sm font-medium text-foreground">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            {!notification.isRead && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-foreground shrink-0" />
+                            )}
+                            <h4 className="text-[13px] font-medium text-foreground truncate">
                               {notification.title}
                             </h4>
                             {getAttendanceStatusBadge(notification)}
                           </div>
-                          <p className="text-sm text-muted-foreground mb-2">
+                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                             {notification.message}
                           </p>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3 font-semibold">
-                            <div className="flex items-center gap-1">
-                              <Building className="w-3 h-3" />
-                              <span>
-                                {notification.workspace?.name ||
-                                  "Unknown Workspace"}
-                              </span>
-                            </div>
-                            {notification.actionUser && (
-                              <div className="flex items-center gap-1">
-                                <Avatar className="w-4 h-4 border">
-                                  <AvatarImage
-                                    src={notification.actionUser.image || ""}
-                                  />
-                                  <AvatarFallback className="text-[10px]">
-                                    {notification.actionUser.name
-                                      ?.charAt(0)
-                                      .toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span>{notification.actionUser.name}</span>
-                              </div>
-                            )}
-                            <span className="opacity-70">
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground/75 mt-1.5">
+                            <span className="truncate max-w-[120px]">
+                              {notification.workspace?.name || "Workspace"}
+                            </span>
+                            <span>·</span>
+                            <span className="shrink-0">
                               {formatDistanceToNow(
                                 new Date(notification.createdAt),
-                                {
-                                  addSuffix: true,
-                                },
+                                { addSuffix: true },
                               )}
                             </span>
                           </div>
@@ -442,9 +412,6 @@ export const DraggableNotificationPanel = () => {
                           >
                             <Trash2 className="w-3 h-3" />
                           </Button>
-                          {!notification.isRead && (
-                            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                          )}
                         </div>
                       </div>
                     </div>

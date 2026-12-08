@@ -17,6 +17,7 @@ import {
   Users,
   ChevronLeft,
 } from "lucide-react";
+import { BoardGridSkeleton } from "@/components/skeletons/page-skeletons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
@@ -222,11 +223,7 @@ const TodoWorkspacePage = () => {
   });
 
   if (workspaceLoading || boardsLoading) {
-    return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-2">
-        <Loader className="size-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <BoardGridSkeleton />;
   }
   if (!workspace) {
     return (
