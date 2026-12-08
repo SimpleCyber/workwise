@@ -1,7 +1,7 @@
 "use client";
 
-import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
 import type Quill from "quill";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,11 +14,7 @@ import { useGetWorkspaceMembers } from "@/features/projects/api/use-get-workspac
 
 const Editor = dynamic(() => import("@/components/editor"), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center">
-      <Loader className="size-6 animate-spin text-muted-foreground" />
-    </div>
-  ),
+  loading: () => <Skeleton className="h-24 w-full rounded-md" />,
 });
 
 interface ChatInputProps {

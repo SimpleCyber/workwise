@@ -75,16 +75,16 @@ export const WorkspaceSidebarContent = () => {
         </WorkspaceSection>
       )}
 
-      {projectChats && projectChats.length !== 0 && (
-        <WorkspaceSection
-          label="Groups"
-          hint="New Group"
-          onNew={() => {
-            setCreateProjectOpen(true);
-            router.push(`/projects/${workspaceId}`);
-          }}
-        >
-          {projectChats.map((item) => (
+      <WorkspaceSection
+        label="Groups"
+        hint="New Group"
+        onNew={() => {
+          setCreateProjectOpen(true);
+          router.push(`/projects/${workspaceId}`);
+        }}
+      >
+        {projectChats && projectChats.length > 0 ? (
+          projectChats.map((item) => (
             <SidebarItem
               key={item._id}
               id={item._id}
@@ -92,9 +92,13 @@ export const WorkspaceSidebarContent = () => {
               label={item.title || "Untitled Group"}
               href={`/projects/${workspaceId}/board/${item.boardId}`}
             />
-          ))}
-        </WorkspaceSection>
-      )}
+          ))
+        ) : (
+          <p className="px-[18px] py-1 text-xs text-muted-foreground [[data-sidebar=true]_&]:text-sidebar-foreground/60">
+            No groups yet
+          </p>
+        )}
+      </WorkspaceSection>
 
       {showDMs && members && members.length !== 0 && (
         <WorkspaceSection

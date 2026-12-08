@@ -175,7 +175,12 @@
 }
 
 .ql-editor a {
-  color: hsl(var(--primary)) !important;
+  color: #2563eb !important;
+  text-decoration: underline !important;
+}
+
+.dark .ql-editor a {
+  color: #60a5fa !important;
 }
 
 .ql-editor a:hover {
