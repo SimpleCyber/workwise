@@ -32,11 +32,14 @@ import {
   MousePointerClick,
   Network,
   MessagesSquare,
+  Menu,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { cn } from "@/lib/utils";
 
 const ICON_MAP: Record<string, any> = {
@@ -101,6 +104,7 @@ export default function AdminPage() {
   const [activeView, setActiveView] = useState<
     "overview" | "flags" | "notifications" | "settings"
   >("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const flags = useQuery(api.admin.getFeatureFlags);
   const stats = useQuery(api.admin.getAdminStats);
@@ -168,9 +172,62 @@ export default function AdminPage() {
     : [];
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Sidebar */}
-      <aside className="w-64 border-r bg-card flex flex-col shrink-0">
+    <div className="flex min-h-[100dvh] bg-background">
+      {/* Mobile Admin Drawer */}
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="left" className="w-[260px] p-0 flex flex-col">
+          <VisuallyHidden>
+            <SheetTitle>Admin Console Menu</SheetTitle>
+          </VisuallyHidden>
+          <div className="h-14 flex items-center px-4 border-b gap-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4 text-white" />
+            </div>
+            <div>
+              <h1 className="font-bold text-sm">Admin Console</h1>
+              <p className="text-[10px] text-muted-foreground">
+                Platform Management
+              </p>
+            </div>
+          </div>
+          <div className="p-4 space-y-1 flex-1">
+            {(
+              [
+                { id: "overview", label: "Overview", icon: LayoutDashboard },
+                { id: "flags", label: "Feature Flags", icon: ToggleLeft },
+                { id: "notifications", label: "Notifications", icon: Mail },
+                { id: "settings", label: "Settings", icon: Settings },
+              ] as const
+            ).map((item) => (
+              <Button
+                key={item.id}
+                variant={activeView === item.id ? "secondary" : "ghost"}
+                className="w-full justify-start h-10 text-sm"
+                onClick={() => {
+                  setActiveView(item.id);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <item.icon className="w-4 h-4 mr-2" />
+                {item.label}
+              </Button>
+            ))}
+          </div>
+          <div className="p-4 border-t">
+            <Button
+              variant="outline"
+              className="w-full justify-start text-xs h-10"
+              onClick={() => router.push("/")}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to App
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-64 border-r bg-card flex-col shrink-0">
         <div className="h-16 flex items-center px-4 border-b gap-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shrink-0">
             <Shield className="w-4 h-4 text-white" />
@@ -235,12 +292,23 @@ export default function AdminPage() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-y-auto">
         {/* Top Header */}
-        <header className="h-16 border-b bg-background flex items-center justify-between px-6 shrink-0 sticky top-0 z-10">
-          <h2 className="text-lg font-semibold capitalize">
-            {activeView.replace("_", " ")}
-          </h2>
+        <header className="h-14 md:h-16 border-b bg-background flex items-center justify-between px-4 md:px-6 shrink-0 sticky top-0 z-10 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden h-9 w-9 shrink-0"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open admin menu"
+            >
+              <Menu className="w-5 h-5" />
+            </Button>
+            <h2 className="text-base md:text-lg font-semibold capitalize truncate">
+              {activeView.replace("_", " ")}
+            </h2>
+          </div>
           {activeView === "flags" && (
             <Button
               variant="outline"
@@ -258,8 +326,31 @@ export default function AdminPage() {
           )}
         </header>
 
+        {/* Mobile Quick Switcher Strip */}
+        <div className="flex md:hidden border-b bg-muted/30 px-3 py-2 gap-1.5 overflow-x-auto shrink-0">
+          {(
+            [
+              { id: "overview", label: "Overview", icon: LayoutDashboard },
+              { id: "flags", label: "Flags", icon: ToggleLeft },
+              { id: "notifications", label: "Mail/Alerts", icon: Mail },
+              { id: "settings", label: "Settings", icon: Settings },
+            ] as const
+          ).map((item) => (
+            <Button
+              key={item.id}
+              variant={activeView === item.id ? "secondary" : "ghost"}
+              size="sm"
+              className="h-8 text-xs shrink-0 gap-1.5"
+              onClick={() => setActiveView(item.id)}
+            >
+              <item.icon className="w-3.5 h-3.5" />
+              {item.label}
+            </Button>
+          ))}
+        </div>
+
         {/* Dynamic Content */}
-        <div className="p-6 max-w-5xl">
+        <div className="p-4 md:p-6 max-w-5xl w-full">
           {/* OVERVIEW */}
           {activeView === "overview" && (
             <section className="animate-in fade-in zoom-in-95 duration-200">
@@ -314,7 +405,7 @@ export default function AdminPage() {
 
               {flags ? (
                 <Tabs defaultValue="header" className="w-full">
-                  <TabsList className="mb-6 bg-muted/50 p-1 flex-wrap h-auto inline-flex">
+                  <TabsList className="mb-6 bg-muted/50 p-1 flex-nowrap overflow-x-auto w-full md:w-auto justify-start h-auto inline-flex">
                     {Object.entries(FLAG_CATEGORIES).map(([catKey, cat]) => (
                       <TabsTrigger
                         key={catKey}

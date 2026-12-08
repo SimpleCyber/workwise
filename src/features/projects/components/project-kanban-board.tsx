@@ -30,6 +30,7 @@ import {
 import { useUpdateProjectList } from "@/features/projects/api/use-update-project-list";
 import { useUpdateProjectTask } from "@/features/projects/api/use-update-project-task";
 import { useConfirm } from "@/hooks/use-confirm";
+import { useMobile } from "@/hooks/use-mobile";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { ProjectTaskCard } from "./project-task-card";
 
@@ -56,6 +57,8 @@ export const ProjectKanbanBoard = ({
   selectedMemberIds,
   compact = false,
 }: ProjectKanbanBoardProps) => {
+  const isMobile = useMobile();
+  const [activeListId, setActiveListId] = useState<string | null>(null);
   const [isAddingList, setIsAddingList] = useState(false);
   const [newListName, setNewListName] = useState("");
   const [addingTaskToList, setAddingTaskToList] =
@@ -311,6 +314,95 @@ export const ProjectKanbanBoard = ({
   const sortedLists = [...lists]
     .filter((list) => !list.isArchived)
     .sort((a, b) => a.position - b.position);
+
+  useEffect(() => {
+    if (
+      sortedLists.length > 0 &&
+      (!activeListId || !sortedLists.some((l) => l._id === activeListId))
+    ) {
+      setActiveListId(sortedLists[0]._id);
+    }
+  }, [sortedLists, activeListId]);
+
+  if (isMobile && !compact) {
+    const currentIndex = sortedLists.findIndex((l) => l._id === activeListId);
+    const currentList =
+      currentIndex >= 0 ? sortedLists[currentIndex] : sortedLists[0];
+    const resolvedIndex = currentIndex >= 0 ? currentIndex : 0;
+
+    return (
+      <>
+        <ConfirmDialog />
+        <div className="flex flex-col h-full bg-background">
+          <div className="flex items-center gap-2 px-3 py-2.5 border-b overflow-x-auto shrink-0 bg-muted/20">
+            {sortedLists.map((list) => {
+              const active = currentList?._id === list._id;
+              return (
+                <button
+                  key={list._id}
+                  onClick={() => setActiveListId(list._id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "bg-muted text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {list.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-3 pb-20">
+            {currentList && (
+              <Droppable droppableId="board" type="list" direction="horizontal">
+                {(provided) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    className="w-full [&>div]:w-full [&_div.w-80]:w-full"
+                  >
+                    <ProjectKanbanList
+                      key={currentList._id}
+                      list={currentList}
+                      index={resolvedIndex}
+                      isAddingTask={addingTaskToList === currentList._id}
+                      newTaskTitle={newTaskTitle}
+                      setNewTaskTitle={setNewTaskTitle}
+                      selectedAssignee={selectedAssignee}
+                      setSelectedAssignee={setSelectedAssignee}
+                      members={members}
+                      onAddTask={() => setAddingTaskToList(currentList._id)}
+                      onCancelAddTask={() => {
+                        setAddingTaskToList(null);
+                        setNewTaskTitle("");
+                        setSelectedAssignee(undefined);
+                      }}
+                      onCreateTask={() => handleCreateTask(currentList._id)}
+                      isCreatingTask={isCreatingTask}
+                      onTaskArchive={handleTaskArchive}
+                      onTaskDelete={handleTaskDelete}
+                      onListRename={handleListRename}
+                      onListArchive={handleListArchive}
+                      onListDelete={handleListDelete}
+                      onTaskEdit={handleTaskEdit}
+                      editingListId={editingListId}
+                      editingListName={editingListName}
+                      setEditingListId={setEditingListId}
+                      setEditingListName={setEditingListName}
+                      selectedMemberIds={selectedMemberIds}
+                      compact={compact}
+                    />
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

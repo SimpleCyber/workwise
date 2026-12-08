@@ -96,10 +96,26 @@ const WorkspaceIdPage = () => {
             </h1>
           </div>
           <div className="flex items-center gap-x-1">
-            <Button variant="ghost" size="icon" className="size-9">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-9"
+              onClick={() => {
+                window.dispatchEvent(
+                  new KeyboardEvent("keydown", { key: "k", metaKey: true }),
+                );
+              }}
+              aria-label="Search workspace"
+            >
               <Search className="size-5 text-muted-foreground" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-9">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-9"
+              onClick={() => router.push(`/workspace/${workspaceId}/profile`)}
+              aria-label="Workspace & Profile Settings"
+            >
               <Settings className="size-5 text-muted-foreground" />
             </Button>
           </div>

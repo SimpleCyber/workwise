@@ -4,7 +4,9 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useAtom } from "jotai";
 import { calendarOpenAtom } from "@/lib/panel-atoms";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { format } from "date-fns";
+import { format, startOfWeek, addDays, isSameDay } from "date-fns";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useAction } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -303,6 +305,37 @@ export const DraggableCalendarPanel = ({
               />
             )}
 
+            {/* Google Calendar-style 7-Day Mobile Week Strip */}
+            {(viewMode === "agenda" || viewMode === "day") && (
+              <div className="md:hidden grid grid-cols-7 gap-1 px-2 py-2 border-b border-border/50 bg-muted/20 shrink-0">
+                {Array.from({ length: 7 }).map((_, i) => {
+                  const day = addDays(startOfWeek(selectedDate), i);
+                  const isSelected = isSameDay(day, selectedDate);
+                  const isToday = isSameDay(day, new Date());
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => setSelectedDate(day)}
+                      className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ${
+                        isSelected
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : isToday
+                            ? "bg-primary/10 text-primary"
+                            : "text-foreground hover:bg-accent"
+                      }`}
+                    >
+                      <span className="text-[10px] font-medium opacity-80">
+                        {format(day, "EEEEE")}
+                      </span>
+                      <span className="text-xs font-bold mt-0.5">
+                        {format(day, "d")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {viewMode === "agenda" && (
               <AgendaView
                 events={visibleEvents}
@@ -350,6 +383,16 @@ export const DraggableCalendarPanel = ({
                 onConnectGoogle={handleConnectGoogle}
               />
             )}
+
+            {/* Mobile Google Calendar-style + FAB */}
+            <Button
+              size="icon"
+              onClick={() => setPanelView("create")}
+              className="md:hidden fixed bottom-6 right-5 z-30 h-14 w-14 rounded-2xl shadow-lg"
+              aria-label="Create calendar event"
+            >
+              <Plus className="w-6 h-6" />
+            </Button>
           </>
         )}
       </div>

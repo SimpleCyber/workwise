@@ -1128,9 +1128,9 @@ const DataRoomWorkspacePage = () => {
                     />
                   </TableHead>
                   <TableHead>Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Size</TableHead>
+                  <TableHead className="hidden md:table-cell">Type</TableHead>
+                  <TableHead className="hidden md:table-cell">Date</TableHead>
+                  <TableHead className="hidden md:table-cell">Size</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -1158,17 +1158,20 @@ const DataRoomWorkspacePage = () => {
                     <TableCell className="px-4">
                       <FolderIcon className="w-4 h-4 text-yellow-500 fill-yellow-500/20" />
                     </TableCell>
-                    <TableCell className="font-medium flex items-center gap-2">
-                      <div className="flex items-center gap-2">
-                        <FolderIcon className="w-5 h-5 text-yellow-500 fill-yellow-500/40" />
-                        {folder.name}
+                    <TableCell className="font-medium max-w-[180px] sm:max-w-none">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FolderIcon className="w-5 h-5 text-yellow-500 fill-yellow-500/40 shrink-0" />
+                        <span className="truncate">{folder.name}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
                       Folder
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
                       {format(folder.createdAt, "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
+                      —
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
@@ -1176,7 +1179,7 @@ const DataRoomWorkspacePage = () => {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 opacity-0 group-hover:opacity-100"
+                            className="h-8 w-8 opacity-100 md:opacity-0 md:group-hover:opacity-100"
                           >
                             <MoreHorizontal className="h-4 h-4" />
                           </Button>
@@ -1238,11 +1241,11 @@ const DataRoomWorkspacePage = () => {
                         onCheckedChange={() => toggleFileSelection(file._id)}
                       />
                     </TableCell>
-                    <TableCell className="font-medium flex items-center gap-3">
-                      <div className="flex items-center gap-3">
+                    <TableCell className="font-medium max-w-[180px] sm:max-w-none">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={cn(
-                            "p-1.5 rounded-md bg-muted",
+                            "p-1.5 rounded-md bg-muted shrink-0",
                             getFileTypeColor(file.fileType),
                           )}
                         >
@@ -1251,13 +1254,13 @@ const DataRoomWorkspacePage = () => {
                         <span className="truncate">{file.fileName}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
                       {file.fileType.split("/")[1]?.toUpperCase() || "FILE"}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
                       {format(file.createdAt, "MMM d, yyyy")}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
                       {formatFileSize(file.fileSize)}
                     </TableCell>
                     <TableCell className="text-right">
@@ -1266,7 +1269,7 @@ const DataRoomWorkspacePage = () => {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 opacity-0 group-hover:opacity-100"
+                            className="h-8 w-8 opacity-100 md:opacity-0 md:group-hover:opacity-100"
                           >
                             <MoreHorizontal className="h-4 h-4" />
                           </Button>

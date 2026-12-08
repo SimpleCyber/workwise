@@ -1,5 +1,5 @@
 import { useAuthActions } from "@convex-dev/auth/react";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
@@ -27,6 +27,7 @@ export const SignUpCard = ({ setState }: SignUpCardProps) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -94,6 +95,7 @@ export const SignUpCard = ({ setState }: SignUpCardProps) => {
             minLength={3}
             maxLength={50}
             autoComplete="name"
+            className="h-11 text-base sm:text-sm"
             required
           />
 
@@ -105,18 +107,37 @@ export const SignUpCard = ({ setState }: SignUpCardProps) => {
             placeholder="Email"
             type="email"
             autoComplete="email"
+            className="h-11 text-base sm:text-sm"
             required
           />
-          <Input
-            name="password"
-            disabled={pending}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            type="password"
-            autoComplete="new-password"
-            required
-          />
+          <div className="relative">
+            <Input
+              name="password"
+              disabled={pending}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              className="h-11 pr-10 text-base sm:text-sm"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+            </button>
+          </div>
+          <p className="text-[11px] text-muted-foreground px-0.5">
+            8–15 characters with uppercase, lowercase, number, and symbol.
+          </p>
 
           <Input
             name="confirmPassword"
@@ -124,8 +145,9 @@ export const SignUpCard = ({ setState }: SignUpCardProps) => {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Confirm Password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             autoComplete="new-password"
+            className="h-11 text-base sm:text-sm"
             required
           />
 

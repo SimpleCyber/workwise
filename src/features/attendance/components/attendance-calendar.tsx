@@ -119,11 +119,11 @@ export const CleanUserCalendar = ({ workspaceId }: CleanUserCalendarProps) => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">My Attendance</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-xl sm:text-3xl font-bold">My Attendance</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             View your attendance history and add comments
           </p>
         </div>
@@ -184,7 +184,7 @@ export const CleanUserCalendar = ({ workspaceId }: CleanUserCalendarProps) => {
               <div className="grid grid-cols-7 gap-1">
                 {getDaysInMonth(currentDate).map((date, index) => {
                   if (!date) {
-                    return <div key={index} className="p-2 h-24"></div>;
+                    return <div key={index} className="p-1 sm:p-2 h-14 sm:h-24"></div>;
                   }
 
                   const dayAttendance = getAttendanceForDate(date);
@@ -194,7 +194,7 @@ export const CleanUserCalendar = ({ workspaceId }: CleanUserCalendarProps) => {
                   return (
                     <div
                       key={date.toISOString()}
-                      className={`p-2 h-24 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors group ${
+                      className={`p-1 sm:p-2 h-14 sm:h-24 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors group ${
                         isToday
                           ? "border-primary bg-primary/5"
                           : "border-border"
@@ -203,18 +203,18 @@ export const CleanUserCalendar = ({ workspaceId }: CleanUserCalendarProps) => {
                         dayAttendance && setSelectedAttendance(dayAttendance)
                       }
                     >
-                      <div className="flex flex-col h-full">
+                      <div className="flex flex-col h-full items-center sm:items-stretch">
                         <span
-                          className={`text-sm ${isToday ? "font-bold text-primary" : ""}`}
+                          className={`text-xs sm:text-sm ${isToday ? "font-bold text-primary" : ""}`}
                         >
                           {date.getDate()}
                         </span>
                         {dayAttendance && (
                           <div className="flex-1 flex flex-col justify-center items-center gap-1">
                             <div
-                              className={`w-3 h-3 rounded-full ${getStatusColor(dayAttendance.status)}`}
+                              className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ${getStatusColor(dayAttendance.status)}`}
                             ></div>
-                            <div className="text-center">
+                            <div className="hidden sm:block text-center">
                               <span className="text-xs text-muted-foreground block">
                                 {formatTime(dayAttendance.checkInTime)}
                               </span>
@@ -224,7 +224,7 @@ export const CleanUserCalendar = ({ workspaceId }: CleanUserCalendarProps) => {
                                 </span>
                               )}
                             </div>
-                            <MessageSquare className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <MessageSquare className="hidden sm:block w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                         )}
                       </div>

@@ -58,24 +58,26 @@ const BoardPage = ({ params }: BoardPageProps) => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-4">
+      <div className="flex h-[49px] items-center border-b bg-background px-2 sm:px-4 gap-2">
         {isMobile && (
           <Button
             variant="ghost"
             size="icon"
-            className="mr-2"
+            className="shrink-0 h-8 w-8"
             onClick={() => router.push(`/todo/${params.workspaceId}`)}
           >
             <ChevronLeft className="size-5" />
           </Button>
         )}
-        <h1 className="text-lg font-semibold">{board.name}</h1>
+        <h1 className="text-base sm:text-lg font-semibold truncate min-w-0">
+          {board.name}
+        </h1>
         {board.description && (
-          <span className="ml-4 text-sm text-muted-foreground">
+          <span className="hidden md:inline ml-2 text-sm text-muted-foreground truncate">
             {board.description}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-x-2 mr-4">
+        <div className="ml-auto flex items-center gap-x-1.5 sm:gap-x-2 shrink-0 overflow-x-auto max-w-[140px] sm:max-w-none">
           {members
             ?.filter((member) => {
               if (!board) return false;

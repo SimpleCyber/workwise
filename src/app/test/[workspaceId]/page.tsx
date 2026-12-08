@@ -88,7 +88,7 @@ export default function TreeWorkspacePage({
         <h1 className="text-lg font-semibold">All Data - {workspace.name}</h1>
       </div>
       <div
-        className="flex-1 overflow-auto p-6 transition-all duration-300 ease-in-out"
+        className="flex-1 overflow-auto p-2 md:p-6 transition-all duration-300 ease-in-out"
         style={{
           marginRight:
             showSidePanel && sidebarOpen && !isMobile ? `600px` : "0px", // Dynamic margin for sidebar (matches default width)

@@ -51,16 +51,16 @@ const JoinWorkspaceIdPage = () => {
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-y-8 rounded-lg bg-white p-8 shadow-md">
-      <Image src="/logo.svg" alt="Logo" width={60} height={60} />
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-y-6 bg-background p-4 sm:p-8">
+      <Image src="/logo.svg" alt="Logo" width={56} height={56} />
 
-      <div className="flex max-w-md flex-col items-center justify-center gap-y-4">
+      <div className="flex w-full max-w-md flex-col items-center justify-center gap-y-4 text-center">
         <div className="flex flex-col items-center justify-center gap-y-2">
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-xl sm:text-2xl font-bold">
             Join {data?.name ?? "Workspace"}
           </h1>
 
-          <p className="text-md text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Enter the workspace code to join.
           </p>
         </div>
@@ -71,14 +71,15 @@ const JoinWorkspaceIdPage = () => {
           length={6}
           classNames={{
             container: cn(
-              "flex gap-x-2",
+              "flex gap-x-1.5 sm:gap-x-2 w-full max-w-[320px] justify-center",
               isPending && "opacity-50 cursor-not-allowed pointer-events-none",
             ),
             character:
-              "uppercase h-auto rounded-md border border-gray-300 outline-rose-500 flex items-center justify-center text-lg font-medium text-gray-500",
-            characterInactive: "bg-muted",
-            characterSelected: "bg-white text-black",
-            characterFilled: "bg-white text-black",
+              "uppercase h-12 flex-1 rounded-md border border-input bg-background outline-rose-500 flex items-center justify-center text-lg font-medium text-foreground",
+            characterInactive: "bg-muted text-muted-foreground",
+            characterSelected:
+              "bg-background text-foreground ring-2 ring-primary",
+            characterFilled: "bg-background text-foreground",
           }}
           autoFocus
         />

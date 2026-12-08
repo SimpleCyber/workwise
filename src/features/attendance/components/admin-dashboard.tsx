@@ -37,6 +37,7 @@ import { useCheckIn } from "../api/use-check-in";
 import { useCheckOut } from "../api/use-check-out";
 import { AttendanceCard } from "./attendance-card";
 import { AttendanceDetailModal } from "./attendance-detail-modal";
+import { useMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 interface CleanAdminDashboardProps {
@@ -51,7 +52,14 @@ export const CleanAdminDashboard = ({
   const [activeHrmsTab, setActiveHrmsTab] = useState<"overview" | "approvals" | "leaves" | "analytics">("overview");
   const [attendanceFilter, setAttendanceFilter] = useState<"all" | "present" | "absent" | "late">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const isMobile = useMobile();
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
+
+  useEffect(() => {
+    if (isMobile) {
+      setViewMode("grid");
+    }
+  }, [isMobile]);
 
   // Live Time Clock
   const [currentTime, setCurrentTime] = useState<string>("");

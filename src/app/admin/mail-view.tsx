@@ -433,8 +433,80 @@ export default function AdminNotificationsPage() {
         </div>
       </div>
 
-      {/* Notifications Table */}
-      <div className="bg-card border rounded-xl overflow-hidden shadow-sm">
+      {/* Notifications Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredNotifications.length === 0 ? (
+          <div className="bg-card border rounded-xl p-8 text-center text-sm text-muted-foreground">
+            No notifications found
+          </div>
+        ) : (
+          filteredNotifications.map((notification) => (
+            <div
+              key={notification._id}
+              className={`bg-card border rounded-xl p-4 space-y-2.5 shadow-sm ${
+                !notification.isRead
+                  ? "border-blue-500/30 bg-blue-500/[0.03]"
+                  : ""
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    {notification.isRead ? (
+                      <CheckCircle className="h-3.5 w-3.5 text-green-600 shrink-0" />
+                    ) : (
+                      <Circle className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                    )}
+                    <span className="font-semibold text-sm truncate">
+                      {notification.title}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {notification.user?.name || "Unknown"} ·{" "}
+                    {notification.workspace?.name || "Workspace"}
+                  </p>
+                </div>
+                <Badge
+                  variant="outline"
+                  className={`shrink-0 text-[10px] ${getTypeColor(notification.type)}`}
+                >
+                  {NOTIFICATION_TYPE_LABELS[notification.type] ||
+                    notification.type}
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground line-clamp-2">
+                {notification.message}
+              </p>
+              <div className="flex items-center justify-between pt-2 border-t gap-2">
+                <span className="text-[11px] text-muted-foreground">
+                  {format(new Date(notification.createdAt), "MMM dd, HH:mm")}
+                </span>
+                <Button
+                  size="sm"
+                  variant={notification.emailSent ? "outline" : "default"}
+                  onClick={() => handleSendEmail(notification)}
+                  disabled={
+                    notification.emailSent ||
+                    sendingEmails.has(notification._id) ||
+                    !notification.user?.email
+                  }
+                  className="h-8 text-xs gap-1.5"
+                >
+                  {sendingEmails.has(notification._id) ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  {notification.emailSent ? "Sent" : "Send Email"}
+                </Button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Notifications Table (Desktop) */}
+      <div className="hidden md:block bg-card border rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>

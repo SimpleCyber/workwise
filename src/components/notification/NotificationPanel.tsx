@@ -463,8 +463,8 @@ export const DraggableNotificationPanel = () => {
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent className="max-h-[85vh]">
-          <DrawerHeader className="border-b bg-muted/5">
+        <DrawerContent className="h-[88dvh]">
+          <DrawerHeader className="border-b bg-muted/5 shrink-0">
             <div className="flex items-center justify-between ">
               <DrawerTitle>Notifications</DrawerTitle>
               {unreadCount! > 0 && (
@@ -479,7 +479,9 @@ export const DraggableNotificationPanel = () => {
               )}
             </div>
           </DrawerHeader>
-          <div className="overflow-hidden">{renderContent()}</div>
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            {renderContent()}
+          </div>
         </DrawerContent>
       </Drawer>
     );

@@ -10,6 +10,8 @@ import {
 import { WorkspaceSidebar } from "@/components/workspace-sidebar/workspace-sidebar";
 import { useWorkspacePanel } from "./use-workspace-sidebar-panel-context";
 import { BottomNav } from "@/components/sidebar/bottom-nav";
+import { MobileHeader } from "@/components/sidebar/mobile-header";
+import { MobileNavDrawer } from "@/components/sidebar/mobile-nav-drawer";
 import { useAtom } from "jotai";
 import {
   calendarOpenAtom,
@@ -96,9 +98,10 @@ const WorkspaceLayout = ({
     mainPanelDefaultSize || (activeRightPanel ? 47 : 100 - defaultPanelSize);
 
   return (
-    <div className="h-full">
+    <div className="h-[100dvh] flex flex-col overflow-hidden">
       {showToolbar && toolbarComponent}
-      <div className="flex h-[100vh]">
+      <MobileNavDrawer sidebarContent={sidebarContent} />
+      <div className="flex flex-1 min-h-0">
         <Sidebar
           isWorkspacePanelCollapsed={isCollapsed}
           onToggleWorkspacePanel={togglePanel}
@@ -125,10 +128,11 @@ const WorkspaceLayout = ({
           <ResizablePanel
             defaultSize={calculatedMainPanelSize}
             minSize={mainPanelMinSize}
-            className="flex flex-col h-full w-full"
+            className="flex flex-col h-full w-full min-w-0"
           >
+            <MobileHeader />
             <div
-              className={`flex-1 overflow-y-auto md:mb-0 ${hideMobileNav ? "" : "mb-16"}`}
+              className={`flex-1 min-h-0 overflow-y-auto md:mb-0 ${hideMobileNav ? "" : "mb-16"}`}
             >
               {children}
             </div>
@@ -159,7 +163,7 @@ const WorkspaceLayout = ({
                     }
                   }}
                 >
-                  <DrawerContent className="h-[92vh]">
+                  <DrawerContent className="h-[92dvh]">
                     <div className="h-full overflow-y-auto pt-2">
                       {/* Handle for visual indicator (drawer style) */}
                       <div className="mx-auto w-12 h-1.5 rounded-full bg-muted mb-4 shrink-0" />

@@ -208,16 +208,18 @@ export default function ProjectBoardPage({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[49px] items-center border-b bg-background px-4">
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground font-mono bg-muted px-2 py-1 rounded">
+      <div className="flex min-h-[49px] flex-wrap sm:flex-nowrap items-center border-b bg-background px-3 sm:px-4 py-2 sm:py-0 gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-xs sm:text-sm text-muted-foreground font-mono bg-muted px-2 py-0.5 sm:py-1 rounded shrink-0">
             {board.boardCode}
           </span>
-          <h1 className="text-lg font-semibold">{board.name}</h1>
+          <h1 className="text-base sm:text-lg font-semibold truncate">
+            {board.name}
+          </h1>
         </div>
 
         {/* Right Header Actions */}
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3 overflow-x-auto max-w-full pb-1 sm:pb-0">
           {board.projectType === "sales" && (
             <>
               <div className="flex items-center gap-4 mr-2">

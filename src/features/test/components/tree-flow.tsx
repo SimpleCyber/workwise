@@ -31,7 +31,15 @@ import { useGetWorkspaceMembers } from "../api/use-get-workspace-members";
 import { useExpandNodeWithAI } from "../api/use-ai-tree-generation";
 import { useMobile } from "@/hooks/use-mobile";
 import { toast } from "sonner";
-import { Loader2, Plus, Sparkles } from "lucide-react";
+import {
+  Loader2,
+  Plus,
+  Sparkles,
+  GitBranch,
+  Network,
+  ChevronRight,
+  ChevronDown,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AITreeDialog } from "./ai-tree-dialog";
 import { aiTreeService } from "@/lib/ai-service";
@@ -76,6 +84,12 @@ export function TreeFlow({
   const [initialViewport, setInitialViewport] = useState<Viewport | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const isMobile = useMobile();
+  const [mobileViewMode, setMobileViewMode] = useState<"branches" | "canvas">(
+    "branches",
+  );
+  const [collapsedBranchIds, setCollapsedBranchIds] = useState<Set<string>>(
+    new Set(),
+  );
 
   useEffect(() => {
     setIsMounted(true);
@@ -516,8 +530,139 @@ export function TreeFlow({
     ...edgeOptions,
   }));
 
+  const toggleBranchCollapse = (nodeId: string) => {
+    setCollapsedBranchIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(nodeId)) next.delete(nodeId);
+      else next.add(nodeId);
+      return next;
+    });
+  };
+
+  const renderMobileBranchNode = (
+    nodeId: string,
+    depth = 0,
+  ): React.ReactNode => {
+    const node = treeNodes?.find((n: any) => n.nodeId === nodeId);
+    if (!node) return null;
+    const children = (treeNodes || []).filter(
+      (n: any) => n.parentId === nodeId,
+    );
+    const isCollapsed = collapsedBranchIds.has(nodeId);
+
+    return (
+      <div key={nodeId} className="select-none">
+        <div
+          className="flex items-center gap-2 py-2.5 px-3 rounded-xl border border-border/60 bg-card mb-1.5 shadow-2xs"
+          style={{ marginLeft: `${Math.min(depth * 16, 64)}px` }}
+        >
+          {children.length > 0 ? (
+            <button
+              onClick={() => toggleBranchCollapse(nodeId)}
+              className="p-1 rounded-md hover:bg-muted text-muted-foreground shrink-0"
+              aria-label={isCollapsed ? "Expand branch" : "Collapse branch"}
+            >
+              {isCollapsed ? (
+                <ChevronRight className="size-4" />
+              ) : (
+                <ChevronDown className="size-4" />
+              )}
+            </button>
+          ) : (
+            <span className="w-6 shrink-0 flex justify-center">
+              <span className="size-1.5 rounded-full bg-primary/50" />
+            </span>
+          )}
+
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">
+              {node.title || "Untitled"}
+            </p>
+            {node.status && (
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                {node.status}
+              </span>
+            )}
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0"
+            onClick={() => addChildNodeHandler(node.nodeId)}
+            title="Add child node"
+          >
+            <Plus className="size-4" />
+          </Button>
+        </div>
+
+        {!isCollapsed &&
+          children.map((child: any) =>
+            renderMobileBranchNode(child.nodeId, depth + 1),
+          )}
+      </div>
+    );
+  };
+
+  if (isMobile && mobileViewMode === "branches") {
+    const rootNodes = (treeNodes || []).filter((n: any) => !n.parentId);
+    return (
+      <div className="flex flex-col h-full w-full">
+        <ConfirmDialog />
+        <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b">
+          <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+            <button
+              onClick={() => setMobileViewMode("branches")}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-background shadow-xs"
+            >
+              <GitBranch className="size-3.5" />
+              Branches
+            </button>
+            <button
+              onClick={() => setMobileViewMode("canvas")}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-muted-foreground"
+            >
+              <Network className="size-3.5" />
+              Canvas
+            </button>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 text-xs gap-1"
+            onClick={() => setIsAIDialogOpen(true)}
+          >
+            <Sparkles className="size-3.5 text-violet-500" />
+            AI Tree
+          </Button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto pb-16">
+          {rootNodes.map((root: any) => renderMobileBranchNode(root.nodeId, 0))}
+        </div>
+
+        <AITreeDialog
+          isOpen={isAIDialogOpen}
+          onClose={() => setIsAIDialogOpen(false)}
+          workspaceId={workspaceId}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full h-full" onClick={closePopup}>
+    <div className="w-full h-full relative" onClick={closePopup}>
+      {isMobile && (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => setMobileViewMode("branches")}
+          className="absolute top-2 right-2 z-20 h-8 text-xs gap-1.5 shadow-md"
+        >
+          <GitBranch className="size-3.5" />
+          Branches View
+        </Button>
+      )}
       <ConfirmDialog />
       <ReactFlow
         key={`flow-${workspaceId}-${nodes.length}`}
@@ -536,29 +681,19 @@ export function TreeFlow({
         zoomOnPinch={true}
       >
         <Controls />
-        <MiniMap
-          nodeColor={getMiniMapNodeColor}
-          maskColor="rgba(0, 0, 0, 0.2)"
-          pannable={true}
-          zoomable={true}
-          className="bg-background border border-border rounded-lg transition-all duration-300"
-          style={{
-            width: isMobile
-              ? sidebarOpen
-                ? 80
-                : 120
-              : sidebarOpen
-                ? 150
-                : 200,
-            height: isMobile
-              ? sidebarOpen
-                ? 60
-                : 90
-              : sidebarOpen
-                ? 120
-                : 150,
-          }}
-        />
+        {!isMobile && (
+          <MiniMap
+            nodeColor={getMiniMapNodeColor}
+            maskColor="rgba(0, 0, 0, 0.2)"
+            pannable={true}
+            zoomable={true}
+            className="bg-background border border-border rounded-lg transition-all duration-300"
+            style={{
+              width: sidebarOpen ? 150 : 200,
+              height: sidebarOpen ? 120 : 150,
+            }}
+          />
+        )}
 
         <Background
           variant={BackgroundVariant.Dots}
