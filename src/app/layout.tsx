@@ -13,6 +13,7 @@ import { FeatureFlagProvider } from "@/components/feature-flags";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config";
 import { Analytics } from "@vercel/analytics/next";
+import { HelpDeckWidget } from "@/components/helpdeck-widget";
 
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
         <body className={`${inter.className} antialiased`}>
           <ConvexClientProvider>
             <Analytics />
+            <HelpDeckWidget />
             <FeatureFlagProvider>
               <JotaiProvider>
                 <ThemeProvider
